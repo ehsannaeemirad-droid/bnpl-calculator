@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دستیار مالی — مقایسه BNPL، نقد و اقساط</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif;
+    --bg: #f3f4f8; --surface: #ffffff; --surface-2: #f8fafc; --ink: #0f172a; --ink-2: #334155;
+    --muted: #64748b; --line: #e2e8f0; --line-2: #cbd5e1;
+    --brand: #4338ca; --brand-2: #6366f1; --brand-soft: #eef2ff; --brand-ink: #3730a3;
+    --ok: #059669; --ok-2: #34d399; --ok-soft: #ecfdf5; --ok-ink: #065f46; --ok-line: #a7f3d0;
+    --warn: #b45309; --warn-soft: #fffbeb; --warn-ink: #92400e; --warn-line: #fde68a;
+    --bad: #dc2626; --bad-soft: #fef2f2; --bad-ink: #991b1b; --bad-line: #fecaca;
+    --radius: 18px; --radius-sm: 12px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 6px 20px rgba(15, 23, 42, .05);
+    --shadow-lg: 0 24px 60px rgba(15, 23, 42, .18);
+    --appbar: rgba(255, 255, 255, .86);
+  }
+  body[data-theme="dark"] {
+    --bg: #0a0f1c; --surface: #111827; --surface-2: #0f172a; --ink: #e5e7eb; --ink-2: #cbd5e1;
+    --muted: #94a3b8; --line: #1f2937; --line-2: #334155;
+    --brand: #818cf8; --brand-2: #6366f1; --brand-soft: #1e1b4b; --brand-ink: #c7d2fe;
+    --ok: #34d399; --ok-2: #10b981; --ok-soft: #052e1c; --ok-ink: #86efac; --ok-line: #14532d;
+    --warn: #fbbf24; --warn-soft: #2a1d05; --warn-ink: #fcd34d; --warn-line: #78350f;
+    --bad: #f87171; --bad-soft: #2a0d0d; --bad-ink: #fca5a5; --bad-line: #7f1d1d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+    --appbar: rgba(10, 15, 28, .86);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg); color: var(--ink);
+    font-size: 14px; line-height: 1.7; padding-bottom: 72px;
+    -webkit-font-smoothing: antialiased;
+    transition: background .2s, color .2s;
+  }
+  .num, .metric .v, .summary-name, .big-num, .rank-badge, td, th, .cal-cell, .summary-row .v { font-variant-numeric: tabular-nums; }
+  .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+  @media (max-width: 600px) { .container { padding: 0 12px; } }
+
+  /* ============ APP BAR ============ */
+  .appbar {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--appbar); backdrop-filter: blur(12px) saturate(1.4);
+    border-bottom: 1px solid var(--line);
+  }
+  .appbar-inner { display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
+  @media (max-width: 600px) { .appbar-inner { padding: 10px 12px; gap: 8px; flex-wrap: wrap; } }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .brand-mark {
+    width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-2) 100%);
+    color: #fff; font-weight: 800; font-size: 19px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(67, 56, 202, .28);
+  }
+  .brand h1 { font-size: 17px; margin: 0; font-weight: 800; line-height: 1.3; white-space: nowrap; }
+  .brand p { margin: 0; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 760px) { .brand p { display: none; } }
+  .appbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    width: auto; display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; font-size: 12px; font-weight: 600; font-family: inherit;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink-2); cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+  }
+  .pill:hover { border-color: var(--brand); color: var(--brand); }
+  .pill.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .pill.primary:hover { background: var(--brand-2); color: #fff; }
+  select.pill { padding: 7px 10px; }
+  @media (max-width: 600px) { .pill { padding: 6px 10px; font-size: 11px; } .brand h1 { font-size: 15px; } .brand-mark { width: 34px; height: 34px; font-size: 16px; } }
+
+  /* ============ PAGE HEAD ============ */
+  .page-head { padding: 26px 0 6px; }
+  .page-head h2 { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
+  .page-head p { margin: 0; color: var(--muted); font-size: 13px; }
+  @media (max-width: 600px) { .page-head { padding: 16px 0 4px; } .page-head h2 { font-size: 19px; } }
+
+  /* ============ TABS ============ */
+  .tabs {
+    display: flex; gap: 4px; margin: 16px 0 18px; padding: 5px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    overflow-x: auto; box-shadow: var(--shadow);
+  }
+  .tab {
+    flex: 1; border: none; background: transparent; white-space: nowrap;
+    padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    font-family: inherit; font-size: 13px; font-weight: 600; color: var(--muted);
+    transition: background .15s, color .15s; width: auto;
+  }
+  .tab:hover:not(.active) { color: var(--ink); background: var(--surface-2); }
+  .tab.active { background: var(--brand); color: #fff; box-shadow: 0 6px 14px rgba(67, 56, 202, .25); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fade .2s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* ============ FORM CONTROLS ============ */
+  input, select, textarea {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--line-2); border-radius: 10px;
+    font-family: inherit; font-size: 13.5px;
+    background: var(--surface); color: var(--ink); text-align: right;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: var(--muted); opacity: .7; }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-soft);
+  }
+  textarea { resize: vertical; min-height: 54px; line-height: 1.7; }
+  input[type="date"] { direction: ltr; text-align: right; }
+  label { display: block; font-size: 12px; color: var(--muted); font-weight: 600; }
+  label input, label select, label textarea { margin-top: 5px; }
+  input[type="checkbox"] {
+    width: 16px; height: 16px; padding: 0; margin: 0;
+    accent-color: var(--brand); vertical-align: middle; cursor: pointer;
+  }
+  .check-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--ink-2); font-weight: 500; margin: 0; cursor: pointer;
+  }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .grid-3 { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  @media (max-width: 520px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+  .mt-8 { margin-top: 8px; }
+  .ltr { direction: ltr; text-align: left; }
+
+  /* ============ BUTTONS ============ */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-family: inherit;
+    font-size: 12.5px; font-weight: 600; transition: border-color .15s, color .15s, background .15s; width: auto;
+  }
+  .btn:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+  .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-2); border-color: var(--brand-2); color: #fff; }
+  .btn-danger:hover { border-color: var(--bad); color: var(--bad); background: var(--bad-soft); }
+  .btn-icon {
+    width: 32px; height: 32px; border-radius: 9px; padding: 0; flex-shrink: 0;
+    border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+    cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .btn-icon.danger:hover { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-line); }
+
+  /* ============ SCENARIO BAR ============ */
+  .scenario-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    margin: 12px 0 0; font-size: 12px; color: var(--muted);
+  }
+  .scenario-bar select { flex: 1; min-width: 180px; max-width: 300px; width: auto; padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+  .scenario-bar .btn { padding: 7px 12px; font-size: 12px; }
+
+  /* ============ CARDS & PANELS ============ */
+  .card, .svc-card, .panel-box, .table-card, .update-bar {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+  }
+  .panel-box { margin-bottom: 14px; }
+  .panel-title { font-size: 14px; font-weight: 800; margin: 0 0 12px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .panel-title .step {
+    width: 22px; height: 22px; border-radius: 7px; background: var(--brand-soft); color: var(--brand-ink);
+    font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .table-card { margin-top: 14px; padding: 18px; }
+  .table-title { font-size: 14px; font-weight: 800; margin: 0 0 12px; color: var(--ink); }
+  .options-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); }
+  @media (max-width: 640px) { .options-grid { grid-template-columns: 1fr; } }
+
+  /* ============ SUMMARY ============ */
+  .summary-card {
+    position: relative; overflow: hidden; margin-bottom: 16px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px 22px 20px 22px; box-shadow: var(--shadow);
+  }
+  .summary-card::before {
+    content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 5px;
+    background: linear-gradient(180deg, var(--ok-2), var(--ok));
+  }
+  .summary-card.no-winner::before { background: linear-gradient(180deg, #fbbf24, var(--warn)); }
+  .summary-head { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ok-ink); margin-bottom: 4px; }
+  .summary-card.no-winner .summary-head { color: var(--warn-ink); }
+  .summary-name { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 12px; line-height: 1.4; }
+  .summary-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    padding: 9px 0; font-size: 13.5px; border-top: 1px solid var(--line);
+  }
+  .summary-row .k { color: var(--muted); }
+  .summary-row .v { font-weight: 800; font-size: 15px; color: var(--ink); }
+  .summary-row .v.good { color: var(--ok-ink); }
+  .summary-row .v.bad { color: var(--bad-ink); }
+  .summary-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* ============ BADGES ============ */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line);
+  }
+  .badge.good { background: var(--ok-soft); color: var(--ok-ink); border-color: var(--ok-line); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad-ink); border-color: var(--bad-line); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn-ink); border-color: var(--warn-line); }
+  .badge.brand { background: var(--brand-soft); color: var(--brand-ink); border-color: transparent; }
+  .badge.neutral { background: var(--surface-2); color: var(--ink-2); border-color: var(--line); }
+
+  /* ============ TOOLBAR ============ */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar button {
+    flex: 1; min-width: 150px;
+    border: 1px dashed var(--line-2); background: var(--surface);
+    padding: 11px 14px; border-radius: 12px; cursor: pointer; font-family: inherit;
+    font-size: 13px; font-weight: 600; color: var(--ink-2);
+    transition: border-color .15s, color .15s, background .15s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .toolbar button:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); border-style: solid; }
+
+  /* ============ CARDS ============ */
+  .card { position: relative; transition: border-color .2s, box-shadow .2s; }
+  .card.winner, .svc-card.winner { border-color: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft), var(--shadow); }
+  .card-head { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .name-input {
+    flex: 1; border: 1px solid transparent; background: transparent;
+    padding: 5px 8px; font-weight: 700; font-size: 14px; border-radius: 8px; color: var(--ink);
+  }
+  .name-input:hover { background: var(--surface-2); }
+  .name-input:focus { background: var(--surface); }
+  .card-body { margin-bottom: 12px; }
+  .result { padding-top: 12px; border-top: 1px dashed var(--line); }
+  .metric { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0; font-size: 13px; gap: 10px; }
+  .metric .k { color: var(--muted); font-size: 12px; }
+  .metric .v { font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .metric.primary .v { font-size: 15px; color: var(--brand-ink); }
+  .bar-wrap { margin-top: 10px; height: 6px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); transition: width .3s ease; }
+  .card.winner .bar-fill { background: linear-gradient(90deg, var(--ok), var(--ok-2)); }
+  .bar-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .row-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .note {
+    font-size: 12px; color: var(--warn-ink); background: var(--warn-soft);
+    padding: 9px 11px; border-radius: 10px; margin-top: 10px; border: 1px solid var(--warn-line);
+  }
+  .note.ok { color: var(--ok-ink); background: var(--ok-soft); border-color: var(--ok-line); }
+  .note.info { color: var(--brand-ink); background: var(--brand-soft); border-color: transparent; }
+  .note.bad { color: var(--bad-ink); background: var(--bad-soft); border-color: var(--bad-line); }
+  .muted { color: var(--muted); font-size: 12.5px; padding: 8px 0; }
+
+  /* ============ TABLES ============ */
+  .table-wrap { overflow-x: auto; margin: 0 -18px; padding: 0 18px; }
+  .comparison-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+  .comparison-table th {
+    text-align: right; padding: 10px 8px; font-size: 11.5px; font-weight: 700;
+    color: var(--muted); border-bottom: 1px solid var(--line-2); white-space: nowrap;
+  }
+  .comparison-table td { padding: 11px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .comparison-table tbody tr:last-child td { border-bottom: none; }
+  .comparison-table .name-cell { font-weight: 600; color: var(--ink); white-space: normal; min-width: 140px; }
+  .comparison-table .winner-row { background: var(--ok-soft); }
+  .comparison-table .winner-row td { border-color: transparent; }
+  .comparison-table .winner-row .name-cell { color: var(--ok-ink); font-weight: 800; }
+  .rank-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 24px; padding: 0 6px; border-radius: 999px;
+    font-size: 11px; font-weight: 800; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line);
+  }
+  .winner-row .rank-badge { background: var(--ok); color: #fff; border-color: transparent; }
+
+  /* ============ EMPTY / HINT ============ */
+  .empty-state {
+    text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px;
+    background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--line-2);
+  }
+  .hint {
+    font-size: 12px; color: var(--muted); line-height: 1.9; margin-top: 16px;
+    padding: 12px 14px; background: var(--surface); border-radius: 12px; border: 1px solid var(--line);
+  }
+  .hint strong { color: var(--ink-2); }
+  .hint code {
+    background: var(--surface-2); padding: 1px 6px; border-radius: 5px;
+    font-family: ui-monospace, monospace; direction: ltr; display: inline-block; border: 1px solid var(--line); font-size: 11px;
+  }
+
+  /* ============ BNPL SERVICES ============ */
+  .update-bar { margin-bottom: 14px; }
+  .update-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+  .update-row label { flex: 1; min-width: 200px; }
+  .banner {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    margin-top: 10px; border: 1px solid var(--warn-line); background: var(--warn-soft); color: var(--warn-ink);
+  }
+  .banner.ok { border-color: var(--ok-line); background: var(--ok-soft); color: var(--ok-ink); }
+  .banner.bad { border-color: var(--bad-line); background: var(--bad-soft); color: var(--bad-ink); }
+  .banner.info { border-color: transparent; background: var(--brand-soft); color: var(--brand-ink); }
+  #updateMsg:empty, #staleBnpl:empty, #staleDecide:empty { display: none; }
+  .svc-card.inactive { opacity: .72; }
+  .svc-title-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .svc-title-row input { flex: 1; font-weight: 700; }
+  .svc-fields { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+  .svc-fields.two { grid-template-columns: 1fr 1fr; }
+  .svc-section-label { font-size: 11px; color: var(--muted); font-weight: 700; margin: 12px 0 4px; }
+  .check-group { display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 0; }
+  .svc-more { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  .svc-more summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--brand-ink); list-style: none; display: flex; align-items: center; gap: 6px; }
+  .svc-more summary::-webkit-details-marker { display: none; }
+  .svc-more summary::before { content: '＋'; font-weight: 700; }
+  .svc-more[open] summary::before { content: '−'; }
+  .svc-more-body { margin-top: 10px; display: grid; gap: 8px; }
+  .svc-result { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .metrics-row { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11.5px; color: var(--muted); }
+  .metrics-row b { color: var(--ink); font-weight: 700; }
+  .source-line { font-size: 11px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  .source-line a { color: var(--brand); text-decoration: none; }
+  .source-line a:hover { text-decoration: underline; }
+
+  /* ============ DECISION / HEALTH ============ */
+  .reason-list { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--bad-ink); }
+  .reason-list li { padding: 2px 0; }
+  .inc-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12px; }
+  .inc-name { font-weight: 700; color: var(--ink); }
+  .wait-box { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .big-num { font-size: 19px; font-weight: 800; color: var(--ink); line-height: 1.4; }
+  .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+  .stat .k { font-size: 11px; color: var(--muted); font-weight: 600; min-height: 34px; }
+  .cal-grid { display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); margin-top: 8px; }
+  .cal-cell { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; font-size: 11px; text-align: center; background: var(--surface-2); }
+  .cal-cell .m { color: var(--muted); font-weight: 600; }
+  .cal-cell .b { font-weight: 800; font-size: 12px; margin-top: 2px; }
+  .cal-cell.neg { border-color: var(--bad-line); background: var(--bad-soft); }
+  .cal-cell.neg .b { color: var(--bad-ink); }
+  .cal-cell.ok .b { color: var(--ok-ink); }
+
+  /* ============ SETTINGS DRAWER ============ */
+  .scrim {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 40;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; bottom: 0; inset-inline-start: 0; z-index: 50;
+    width: min(400px, 92vw); background: var(--surface); border-inline-end: 1px solid var(--line);
+    box-shadow: var(--shadow-lg); display: flex; flex-direction: column;
+    transform: translateX(105%); transition: transform .25s ease;
+  }
+  html[dir="rtl"] .drawer { transform: translateX(105%); }
+  .drawer.open { transform: none; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .drawer-body { padding: 16px 18px; overflow-y: auto; }
+  .drawer-body .grid { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 420px) { .drawer-body .grid { grid-template-columns: 1fr; } }
+  .drawer-note { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.8; }
+  .drawer-note + .drawer-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+
+  .footer-note { text-align: center; font-size: 11px; color: var(--muted); margin: 24px 0 0; line-height: 1.9; }
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="container appbar-inner">
+    <div class="brand">
+      <div class="brand-mark">ف</div>
+      <div>
+        <h1>دستیار مالی</h1>
+        <p>مقایسه خرید نقدی و اقساطی، BNPL، وام و کارت اعتباری — با احتساب تورم</p>
+      </div>
+    </div>
+    <div class="appbar-actions">
+      <button id="settingsBtn" class="pill primary" type="button" aria-controls="settingsDrawer" aria-expanded="false">⚙️ تنظیمات</button>
+      <button id="themeToggle" class="pill" type="button">🌙 حالت شب</button>
+      <button id="digitsToggle" class="pill" type="button">۱۲۳ ارقام فارسی</button>
+      <select id="fontSelect" class="pill" title="فونت">
+        <option value="Vazirmatn">فونت: وزیرمتن</option>
+        <option value="Tahoma">فونت: تاهوما</option>
+        <option value="IRANSans">فونت: ایران‌سنس</option>
+        <option value="System">فونت: سیستم</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="scrim" id="settingsScrim"></div>
+<aside class="drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="drawer-head">
+    <h2 id="settingsTitle">تنظیمات</h2>
+    <button class="btn-icon" id="closeSettings" type="button" aria-label="بستن">✕</button>
+  </div>
+  <div class="drawer-body">
+    <p class="drawer-note">این مقادیر در همه تب‌ها استفاده می‌شوند و در مرورگر شما ذخیره می‌شوند.</p>
+    <div class="grid">
+      <label>نرخ تورم سالانه (٪)
+        <input type="text" inputmode="decimal" data-setting="inflation">
+      </label>
+      <label>نرخ تنزیل سالانه (٪)
+        <input type="text" inputmode="decimal" data-setting="discount" placeholder="خالی = تورم">
+      </label>
+      <label>واحد پول
+        <input type="text" data-setting="unit">
+      </label>
+      <label>ارقام اعشار
+        <select data-setting="decimals">
+          <option value="0">۰</option>
+          <option value="1">۱</option>
+          <option value="2">۲</option>
+        </select>
+      </label>
+    </div>
+    <p class="drawer-note">فونت، ارقام فارسی/انگلیسی و حالت شب از نوار بالای صفحه تغییر می‌کنند.</p>
+  </div>
+</aside>
+
+<div class="container">
+  <div class="page-head">
+    <h2>مقایسه هوشمند تصمیم مالی</h2>
+    <p>ارزش امروز پرداخت‌ها را با هم مقایسه کنید و پیش از خرید تصمیم بگیرید.</p>
+    <div class="scenario-bar">
+      <span>سناریوها:</span>
+      <select id="scenarioSelect" class="pill"><option value="">— سناریوی ذخیره‌شده —</option></select>
+      <button id="saveScenario" class="btn" type="button">💾 ذخیره</button>
+      <button id="loadScenario" class="btn" type="button">📂 بارگذاری</button>
+      <button id="deleteScenario" class="btn btn-danger" type="button">🗑 حذف</button>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="purchase" type="button">مقایسه خرید</button>
+    <button class="tab" data-tab="loans" type="button">تحلیل وام</button>
+    <button class="tab" data-tab="bnpl" type="button">سرویس‌های BNPL</button>
+    <button class="tab" data-tab="decide" type="button">انتخاب هوشمند</button>
+    <button class="tab" data-tab="health" type="button">سلامت مالی</button>
+  </nav>
+
+  <!-- ================= PURCHASE ================= -->
+  <section id="tab-purchase" class="tab-panel active">
+    <div id="purchaseSummary"></div>
+    <div class="toolbar">
+      <button id="addCash" type="button">💵 + خرید نقدی</button>
+      <button id="addInstallment" type="button">📅 + خرید اقساطی</button>
+    </div>
+    <div id="purchaseList" class="options-grid"></div>
+    <div id="comparisonTable"></div>
+    <div class="hint">
+      <strong>راهنما:</strong>
+      گزینه «خرید نقدی» به‌عنوان مرجع استفاده می‌شود. نرخ مؤثر و نرخ واقعی اقساط نسبت به نقد محاسبه می‌شود.
+      معیار مقایسه، «ارزش امروز» پرداخت‌هاست. هر گزینه با کمترین ارزش امروز برنده است.
+      اگر نرخ واقعی کمتر از صفر باشد، اقساط از نقد به‌صرفه‌تر است.
+    </div>
+  </section>
+
+  <!-- ================= LOANS ================= -->
+  <section id="tab-loans" class="tab-panel">
+    <div id="loanSummary"></div>
+    <div class="toolbar">
+      <button id="addLoan" type="button">🏦 + افزودن وام</button>
+    </div>
+    <div id="loanList" class="options-grid"></div>
+    <div class="hint">
+      <strong>راهنما:</strong>
+      کارمزد اولیه و کارمزد ماهانه (اشتراک) در نرخ مؤثر لحاظ می‌شوند.
+      معیار: نرخ مؤثر سالانه کمتر از تورم = به‌صرفه. نرخ واقعی منفی یعنی وام از نظر ریاضی به نفع شماست.
+    </div>
+  </section>
+
+  <!-- ================= BNPL SERVICES ================= -->
+  <section id="tab-bnpl" class="tab-panel">
+    <div class="update-bar">
+      <div class="update-row">
+        <label>آدرس فایل به‌روزرسانی (JSON)
+          <input type="text" id="updateUrl" class="ltr" placeholder="https://example.com/bnpl-data.json">
+        </label>
+        <button class="btn btn-primary" id="checkUpdate" type="button">🔄 بررسی به‌روزرسانی</button>
+        <button class="btn" id="exportData" type="button">⬇️ خروجی JSON</button>
+        <button class="btn" id="importDataBtn" type="button">⬆️ ورود JSON</button>
+        <input type="file" id="importData" accept="application/json,.json" hidden>
+        <button class="btn btn-danger" id="resetDefaults" type="button">↩️ بازگشت به پیش‌فرض</button>
+      </div>
+      <div id="updateMsg"></div>
+      <div id="staleBnpl"></div>
+    </div>
+
+    <div class="toolbar">
+      <button id="addService" type="button">➕ + افزودن سرویس یا طرح جدید</button>
+    </div>
+
+    <div id="serviceList" class="options-grid"></div>
+
+    <div class="hint">
+      <strong>راهنما:</strong> هر رکورد یک «طرح» است. اگر یک سرویس چند طرح دارد (مثلاً ۴ قسطه و بلندمدت)، هر طرح را جدا اضافه کنید.
+      همه اعداد قابل ویرایش‌اند و در مرورگر ذخیره می‌شوند. پیش از تصمیم، اعداد را از سایت رسمی سرویس بررسی کنید.
+      دکمه «بررسی به‌روزرسانی» یک فایل JSON با ساختار <code>{"services":[...]}</code> یا آرایه سرویس‌ها را از آدرس داده‌شده می‌خواند.
+      اگر صفحه را از روی فایل باز کرده باشید (آدرس <code>file://</code>)، مرورگر ممکن است اجازه خواندن از اینترنت را ندهد؛ از «ورود JSON» استفاده کنید.
+    </div>
+  </section>
+
+  <!-- ================= DECISION ================= -->
+  <section id="tab-decide" class="tab-panel">
+    <div id="staleDecide"></div>
+    <div class="panel-box">
+      <h3 class="panel-title"><span class="step">۱</span> نیاز شما</h3>
+      <div class="grid">
+        <label>مبلغ خرید (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-dec="amount">
+        </label>
+        <label>حداکثر بازه بازپرداخت
+          <select data-dec="maxMonths">
+            <option value="any">مهم نیست</option>
+            <option value="4">تا ۴ ماه</option>
+            <option value="6">تا ۶ ماه</option>
+            <option value="12">تا ۱۲ ماه</option>
+            <option value="24">تا ۲۴ ماه</option>
+          </select>
+        </label>
+        <label>کانال خرید
+          <select data-dec="channel">
+            <option value="any">هر دو</option>
+            <option value="online">آنلاین</option>
+            <option value="in-person">حضوری</option>
+          </select>
+        </label>
+        <label>حوزه خرید
+          <select data-dec="domain">
+            <option value="any">مهم نیست</option>
+            <option value="goods">کالا</option>
+            <option value="services">خدمات</option>
+            <option value="travel">سفر</option>
+            <option value="health">درمان</option>
+            <option value="food">غذا و سوپرمارکت</option>
+            <option value="gold">طلا و سکه</option>
+          </select>
+        </label>
+      </div>
+      <div class="mt-8">
+        <label class="check-label"><input type="checkbox" data-dec="hasCheck"> چک صیادی، سفته یا ضامن دارم</label>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h3 class="panel-title"><span class="step">۲</span> گزینه‌های دیگر تأمین مالی</h3>
+      <div class="grid">
+        <div>
+          <label class="check-label"><input type="checkbox" data-dec="cashOn"> خرید نقدی (پس‌انداز موجود)</label>
+        </div>
+        <div>
+          <label class="check-label"><input type="checkbox" data-dec="bankOn"> وام بانکی</label>
+          <div class="grid-2 mt-8">
+            <label>نرخ سود سالانه (٪)<input type="text" inputmode="decimal" data-dec="bankRate"></label>
+            <label>تعداد قسط<input type="text" inputmode="numeric" data-dec="bankCount"></label>
+          </div>
+        </div>
+        <div>
+          <label class="check-label"><input type="checkbox" data-dec="cardOn"> کارت اعتباری</label>
+          <div class="grid-2 mt-8">
+            <label>نرخ سالانه (٪)<input type="text" inputmode="decimal" data-dec="cardRate"></label>
+            <label>تعداد قسط<input type="text" inputmode="numeric" data-dec="cardCount"></label>
+          </div>
+        </div>
+        <div>
+          <label class="check-label"><input type="checkbox" data-dec="waitOn"> صبر کنم و نقد بخرم</label>
+          <div class="grid-2 mt-8">
+            <label>مدت انتظار (ماه)<input type="text" inputmode="numeric" data-dec="waitMonths"></label>
+            <label>تورم قیمت کالا (٪ سالانه)<input type="text" inputmode="decimal" data-dec="goodsInflation"></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="decisionSummary"></div>
+    <div id="waitCompare"></div>
+    <div id="decisionResults"></div>
+    <div id="decisionIncompatible"></div>
+
+    <div class="hint">
+      <strong>راهنما:</strong> سرویس‌هایی که با نیاز شما سازگار باشند (سقف کافی، بازه مناسب، کانال و حوزه پشتیبانی‌شده) بر اساس «ارزش امروز پرداخت‌ها» رتبه‌بندی می‌شوند.
+      «صرفه‌جویی» یعنی چقدر نسبت به گران‌ترین گزینه سازگار کمتر می‌پردازید. نرخ واقعی منفی یعنی هزینه کمتر از تورم است.
+    </div>
+  </section>
+
+  <!-- ================= HEALTH ================= -->
+  <section id="tab-health" class="tab-panel">
+    <div class="panel-box">
+      <h3 class="panel-title">وضعیت مالی ماهانه شما</h3>
+      <div class="grid">
+        <label>درآمد ماهانه (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-hea="income">
+        </label>
+        <label>هزینه‌های ثابت ماهانه (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-hea="fixed">
+        </label>
+        <label>مجموع اقساط فعلی ماهانه (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-hea="currentInst">
+        </label>
+        <label>قسط ماهانه جدید (اختیاری) (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-hea="newInst">
+        </label>
+        <label>پس‌انداز فعلی (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-hea="savings">
+        </label>
+      </div>
+    </div>
+    <div id="healthSummary"></div>
+    <div id="healthCalendar"></div>
+    <div class="hint">
+      <strong>راهنما:</strong> نسبت اقساط به درآمد بالای ۳۵٪ هشدار جدی است. روزهای منفی در تقویم یعنی در آن ماه پول شما تمام می‌شود.
+      صندوق ذخیره پیشنهادی ۳ تا ۶ برابر هزینه‌های ثابت ماهانه است. «اثر تورم» نشان می‌دهد پس‌انداز نقدی شما یک سال بعد با فرض تورم فعلی چقدر ارزش خرید دارد.
+    </div>
+  </section>
+
+  <p class="footer-note">
+    این ابزار فقط برای کمک به تصمیم‌گیری است و توصیه مالی رسمی نیست. اعداد پیش‌فرض از منبع‌های عمومی جمع‌آوری شده‌اند و ممکن است تغییر کنند.
+    <br>داده‌ها در مرورگر خود شما ذخیره می‌شوند و به جایی ارسال نمی‌شوند.
+  </p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'fin-calc-v3';
+  var SCEN_KEY = 'fin-scenarios-v1';
+  var STALE_DAYS = 30;
+  var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+  var DATA_DATE = '2026-12-19';
+
+  var DOMAINS = { goods: 'کالا', services: 'خدمات', travel: 'سفر', health: 'درمان', food: 'غذا', gold: 'طلا' };
+  var CHANNELS = { online: 'آنلاین', 'in-person': 'حضوری' };
+  var FEE_TYPES = { none: 'بدون کارمزد', percent: 'درصدی از مبلغ خرید', fixed: 'مبلغ ثابت', annual: 'سود سالانه' };
+
+  function uid() { return 'id_' + Math.random().toString(36).slice(2, 10); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  // -------------------- Default BNPL services (reviewed against official sources) --------------------
+  // Amounts are in the current display unit (default: million toman).
+  var DEFAULT_SERVICES = [
+    {
+      id: 'snapppay-4', name: 'اسنپ‌پی — اعتبار ۴ قسطه', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '200', downPct: '25', count: '3', months: '3',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online', 'in-person'],
+      domains: ['goods', 'services', 'travel', 'health', 'food'],
+      latePenalty: 'جریمه دیرکرد دارد', earlyPayoff: 'دارد',
+      increaseTerms: 'بر اساس اعتبارسنجی اسنپ‌پی',
+      notes: 'تا ۲۰۰ میلیون تومان؛ ۴ قسط مساوی؛ قسط اول هنگام خرید (۲۵٪). بدون سود و کارمزد و بدون چک و ضامن. سقف واقعی هر کاربر در اپ مشخص می‌شود.',
+      sourceUrl: 'https://pay.snapp.ir/faqs'
+    },
+    {
+      id: 'snapppay-monthly', name: 'اسنپ‌پی — اعتبار ماهانه (آخر ماه)', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '5', downPct: '0', count: '1', months: '1',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online'],
+      domains: ['goods', 'services', 'travel', 'health', 'food'],
+      latePenalty: 'جریمه دیرکرد دارد', earlyPayoff: 'دارد',
+      increaseTerms: 'بر اساس اعتبارسنجی',
+      notes: 'تا ۵ میلیون تومان (صفحه رسمی)؛ کل مبلغ پایان ماه پرداخت می‌شود.',
+      sourceUrl: 'https://pay.snapp.ir/post-paid/'
+    },
+    {
+      id: 'snapppay-bank', name: 'اسنپ‌پی — اعتبار بانکی بلندمدت', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '200', downPct: '0', count: '18', months: '18',
+      feeType: 'annual', feeValue: '23', extraFeePct: '0',
+      needsCheck: true, channels: ['online', 'in-person'],
+      domains: ['goods', 'services'],
+      latePenalty: 'طبق قرارداد بانک', earlyPayoff: 'طبق قرارداد بانک',
+      increaseTerms: 'اعتبارسنجی بانک طرف قرارداد',
+      notes: 'سقف رسمی ۲۰۰ میلیون تومان؛ گزینه‌های ۱۲ و ۱۸ قسط (صفحه «درباره» تا ۲۴ ماه هم گفته)؛ سود سالانه ۲۳٪؛ نیاز به چک صیادی و حساب بانک طرف قرارداد.',
+      sourceUrl: 'https://pay.snapp.ir/loan'
+    },
+    {
+      id: 'digipay-4', name: 'دیجی‌پی — خرید اعتباری ۴ قسطه', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '20', downPct: '25', count: '3', months: '3',
+      feeType: 'percent', feeValue: '6', extraFeePct: '0',
+      needsCheck: false, channels: ['online', 'in-person'],
+      domains: ['goods'],
+      latePenalty: 'جریمه دیرکرد دارد', earlyPayoff: 'دارد',
+      increaseTerms: 'با پرداخت منظم اقساط',
+      notes: 'سقف اعلامی ۲۰ میلیون تومان (راهنمای ۱۴۰۵)؛ ۲۵٪ هنگام خرید و ۳ قسط بعدی. کارمزد ۴٪ کاربران قدیمی و ۶ تا ۸٪ کاربران جدید (منابع غیررسمی؛ در سایت رسمی تأیید نشد). خرید یک‌ماهه بدون کارمزد.',
+      sourceUrl: 'https://www.mydigipay.com/bnpl/c-bnpl'
+    },
+    {
+      id: 'digipay-12', name: 'دیجی‌پی — اعتبار ۱۲ ماهه', status: 'active', updated: DATA_DATE,
+      minAmount: '30', maxAmount: '200', downPct: '0', count: '12', months: '12',
+      feeType: 'annual', feeValue: '23', extraFeePct: '14.5',
+      needsCheck: true, channels: ['online', 'in-person'],
+      domains: ['goods'],
+      latePenalty: 'طبق قرارداد', earlyPayoff: 'طبق قرارداد',
+      increaseTerms: 'اعتبارسنجی بانکی',
+      notes: 'تا ۲۰۰ میلیون تومان؛ ۱۲ ماه؛ سود سالانه ۲۳٪. حداقل ۳۰ میلیون تومان و حق اشتراک ۱۴٫۵٪ از جدول دیجی‌گلد است؛ نرخ یکتای حق اشتراک در سایت رسمی تأیید نشد و بسته به بانک/طرح متفاوت است.',
+      sourceUrl: 'https://www.mydigipay.com/credit/c-credit/'
+    },
+    {
+      id: 'tara-2', name: 'تارا — اعتبار دو قسطه', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '50', downPct: '0', count: '2', months: '2',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online', 'in-person'],
+      domains: ['goods', 'services', 'travel', 'health', 'food'],
+      latePenalty: 'جریمه دیرکرد بعد از چند روز', earlyPayoff: 'دارد',
+      increaseTerms: 'بر اساس رفتار مالی و خوش‌حسابی',
+      notes: 'تا ۵۰ میلیون تومان؛ بدون پیش‌پرداخت؛ ۲ قسط ماهانه از ماه بعد؛ بدون سود و کارمزد.',
+      sourceUrl: 'https://tara360.ir/bnpl'
+    },
+    {
+      id: 'tara-3', name: 'تارا — اعتبار سه قسطه', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '20', downPct: '0', count: '3', months: '3',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online', 'in-person'],
+      domains: ['goods', 'services', 'travel', 'health', 'food'],
+      latePenalty: 'جریمه دیرکرد دارد', earlyPayoff: 'دارد',
+      increaseTerms: 'ویژه کاربران خوش‌حساب',
+      notes: 'مخصوص کاربران خوش‌حساب؛ صفحه رسمی سقف ۲ تا ۲۰ میلیون تومان را ذکر کرده است. بدون سود و کارمزد؛ ۳ قسط.',
+      sourceUrl: 'https://tara360.ir/vip-bnpl'
+    },
+    {
+      id: 'azkivam-bnpl', name: 'ازکی‌وام — خرید اعتباری کوتاه‌مدت', status: 'active', updated: DATA_DATE,
+      minAmount: '5', maxAmount: '20', downPct: '0', count: '4', months: '4',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online', 'in-person'],
+      domains: ['goods', 'services'],
+      latePenalty: 'دارد', earlyPayoff: 'دارد',
+      increaseTerms: 'با خوش‌حسابی',
+      notes: 'صفحه رسمی فعال است: اعتبار اولیه از ۵ میلیون تومان؛ بازپرداخت یک‌قسطی آخر ماه یا ۴ قسط. کارمزد احتمالی است و نرخ دقیق در اپ مشخص می‌شود.',
+      sourceUrl: 'https://azkivam.com/landing/propay'
+    },
+    {
+      id: 'azkivam-12', name: 'ازکی‌وام — اعتبار بلندمدت', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '300', downPct: '0', count: '12', months: '12',
+      feeType: 'annual', feeValue: '23', extraFeePct: '0',
+      needsCheck: true, channels: ['online', 'in-person'],
+      domains: ['goods'],
+      latePenalty: 'طبق قرارداد', earlyPayoff: 'طبق قرارداد',
+      increaseTerms: 'اعتبارسنجی بانکی',
+      notes: 'تا ۳۰۰ میلیون تومان؛ سود سالانه ۲۳٪؛ ۱۲، ۱۸ یا ۲۴ ماه؛ با یک چک صیادی و بدون مدارک استخدامی. حداقل مبلغ و حق اشتراک در سایت رسمی ذکر نشده است.',
+      sourceUrl: 'https://azkivam.com/service/loan'
+    },
+    {
+      id: 'lendo', name: 'لندو — وام خرید کالا', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '30', downPct: '0', count: '12', months: '12',
+      feeType: 'annual', feeValue: '23', extraFeePct: '0',
+      needsCheck: true, channels: ['online', 'in-person'],
+      domains: ['goods', 'services'],
+      latePenalty: 'طبق قرارداد', earlyPayoff: 'طبق قرارداد',
+      increaseTerms: 'اعتبارسنجی بانک آینده',
+      notes: 'سقف فعلی ۳۰ میلیون تومان (خوش‌حساب‌ها تا ۵۰ میلیون)؛ سود ۲۳٪؛ نیاز به سفته الکترونیکی و گواهی سناد؛ بدون چک و ضامن.',
+      sourceUrl: 'https://lendo.ir/page/faq'
+    },
+    {
+      id: 'ghesta', name: 'قسطا — قسطا کارت', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '50', downPct: '0', count: '12', months: '12',
+      feeType: 'annual', feeValue: '23', extraFeePct: '0',
+      needsCheck: true, channels: ['online', 'in-person'],
+      domains: ['goods', 'services'],
+      latePenalty: 'طبق قرارداد', earlyPayoff: 'طبق قرارداد',
+      increaseTerms: 'بسته به رتبه اعتباری',
+      notes: 'سایت رسمی تا ۵۰ میلیون تومان و طرح ۳ ماهه را اعلام کرده است. سود ۲۳٪ و بازه تا ۱۲ ماه از منابع غیررسمی است و در سایت رسمی تأیید نشد.',
+      sourceUrl: 'https://ghesta.ir/'
+    },
+    {
+      id: 'baloan', name: 'بالون — وام خرید کالا', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '85', downPct: '0', count: '18', months: '18',
+      feeType: 'annual', feeValue: '23', extraFeePct: '0',
+      needsCheck: true, channels: ['online', 'in-person'],
+      domains: ['goods'],
+      latePenalty: 'طبق قرارداد', earlyPayoff: 'طبق قرارداد',
+      increaseTerms: 'اعتبارسنجی بانکی',
+      notes: 'تا ۸۵ میلیون تومان با یک چک صیادی بنفش؛ بدون ضامن و پیش‌پرداخت. بازه ۱۸ ماه و سود ۲۳٪ در سایت رسمی تأیید نشد (منابع غیررسمی: دیجی‌گلد).',
+      sourceUrl: 'https://baloan.ir/'
+    },
+    {
+      id: 'vibe', name: 'وایب — خرید ۴ قسطه', status: 'active', updated: DATA_DATE,
+      minAmount: '0', maxAmount: '200', downPct: '0', count: '4', months: '4',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online'],
+      domains: ['goods', 'services', 'travel', 'health', 'food'],
+      latePenalty: 'دارد', earlyPayoff: 'دارد',
+      increaseTerms: 'اعتبارسنجی بانک رفاه',
+      notes: 'تا ۲۰۰ میلیون تومان؛ ۴ قسط مساوی یا پرداخت یک‌جا در پایان ماه بعد؛ بدون سود و کارمزد. طرح ویژه بازنشستگان تأمین اجتماعی با شرایط حقوق.',
+      sourceUrl: 'https://vibe.ir/faq'
+    }
+  ];
+
+  var DEFAULT_STATE = {
+    settings: { inflation: '80', discount: '', unit: 'میلیون تومان', decimals: '1', digits: 'fa', font: 'Vazirmatn', theme: 'light' },
+    purchases: [
+      { id: uid(), type: 'cash', name: 'خرید نقدی', cashPrice: '350' },
+      { id: uid(), type: 'installment', name: 'گزینه ۱ — ۲۴ قسط', down: '90', count: '24', installmentAmount: '10.7' },
+      { id: uid(), type: 'installment', name: 'گزینه ۲ — ۱۲ قسط', down: '90', count: '12', installmentAmount: '17.5' }
+    ],
+    loans: [
+      { id: uid(), name: 'وام ۱۰۰ میلیونی — ۱۲ قسط', amount: '100', installment: '9.4', count: '12', upfrontFee: '0', monthlyFee: '0', timing: 'end' }
+    ],
+    services: clone(DEFAULT_SERVICES),
+    decision: {
+      amount: '30', maxMonths: 'any', channel: 'any', domain: 'any', hasCheck: false,
+      cashOn: true, bankOn: true, bankRate: '23', bankCount: '12',
+      cardOn: true, cardRate: '30', cardCount: '4',
+      waitOn: true, waitMonths: '6', goodsInflation: '40'
+    },
+    health: { income: '30', fixed: '15', currentInst: '0', newInst: '0', savings: '20' },
+    updateUrl: '', lastUpdateCheck: ''
+  };
+
+  function mergeState(raw) {
+    var base = clone(DEFAULT_STATE);
+    if (!raw || typeof raw !== 'object') return base;
+    return {
+      settings: Object.assign({}, base.settings, raw.settings || {}),
+      purchases: Array.isArray(raw.purchases) ? raw.purchases : base.purchases,
+      loans: Array.isArray(raw.loans) ? raw.loans : base.loans,
+      services: Array.isArray(raw.services) ? raw.services : base.services,
+      decision: Object.assign({}, base.decision, raw.decision || {}),
+      health: Object.assign({}, base.health, raw.health || {}),
+      updateUrl: raw.updateUrl || '',
+      lastUpdateCheck: raw.lastUpdateCheck || ''
+    };
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? mergeState(JSON.parse(raw)) : clone(DEFAULT_STATE);
+    } catch (e) { return clone(DEFAULT_STATE); }
+  }
+  var state = loadState();
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // -------------------- Format helpers --------------------
+  function toEnDigits(s) {
+    return String(s)
+      .replace(/[۰-۹]/g, function (d) { return String(FA_DIGITS.indexOf(d)); })
+      .replace(/[٠-٩]/g, function (d) { return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)); });
+  }
+  function parseNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    if (v === null || v === undefined) return 0;
+    var s = toEnDigits(v).replace(/[,،٬\s]/g, '').replace(/٫/g, '.');
+    var n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+  function useFa() { return state.settings.digits !== 'en'; }
+  function toFaDigits(s) { return String(s).replace(/[0-9]/g, function (ch) { return FA_DIGITS[+ch]; }); }
+
+  function fmt(n, decimals) {
+    if (n === null || n === undefined || !isFinite(n)) return '—';
+    var d = typeof decimals === 'number' ? decimals : 1;
+    var s = new Intl.NumberFormat('en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(n);
+    return useFa() ? toFaDigits(s).replace('.', '٫') : s;
+  }
+  function fmtPct(n, d) { return fmt(n, d === undefined ? 1 : d) + (useFa() ? '٪' : '%'); }
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var dt = new Date(iso);
+    if (isNaN(dt.getTime())) return String(iso);
+    try {
+      var s = new Intl.DateTimeFormat('fa-IR', { year: 'numeric', month: 'long', day: 'numeric' }).format(dt);
+      return useFa() ? s : toEnDigits(s);
+    } catch (e) { return String(iso); }
+  }
+  function escapeHtml(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // -------------------- Financial math --------------------
+  function npvAt(cfs, r) {
+    var s = 0;
+    for (var t = 0; t < cfs.length; t++) s += cfs[t] / Math.pow(1 + r, t);
+    return s;
+  }
+  function irr(cfs) {
+    var hasPos = false, hasNeg = false;
+    for (var i = 0; i < cfs.length; i++) {
+      if (cfs[i] > 0) hasPos = true;
+      if (cfs[i] < 0) hasNeg = true;
+    }
+    if (!hasPos || !hasNeg) return null;
+    var lo = -0.9999, hi = 10;
+    var fLo = npvAt(cfs, lo), fHi = npvAt(cfs, hi);
+    if (!isFinite(fLo) || !isFinite(fHi) || fLo * fHi > 0) return null;
+    for (var k = 0; k < 300; k++) {
+      var mid = (lo + hi) / 2, fMid = npvAt(cfs, mid);
+      if (Math.abs(fMid) < 1e-12) return mid;
+      if (fLo * fMid <= 0) { hi = mid; } else { lo = mid; fLo = fMid; }
+    }
+    return (lo + hi) / 2;
+  }
+  function irrPeriodic(flows) {
+    var hasPos = false, hasNeg = false;
+    flows.forEach(function (f) { if (f.v > 0) hasPos = true; if (f.v < 0) hasNeg = true; });
+    if (!hasPos || !hasNeg) return null;
+    function npv(r) {
+      var s = 0;
+      for (var i = 0; i < flows.length; i++) s += flows[i].v / Math.pow(1 + r, flows[i].t);
+      return s;
+    }
+    var lo = -0.9, hi = 2;
+    var fLo = npv(lo), fHi = npv(hi);
+    if (!isFinite(fLo) || !isFinite(fHi) || fLo * fHi > 0) {
+      lo = -0.999; hi = 5; fLo = npv(lo); fHi = npv(hi);
+      if (!isFinite(fLo) || !isFinite(fHi) || fLo * fHi > 0) return null;
+    }
+    for (var k = 0; k < 200; k++) {
+      var mid = (lo + hi) / 2, fm = npv(mid);
+      if (Math.abs(fm) < 1e-11) return mid;
+      if (fLo * fm <= 0) { hi = mid; } else { lo = mid; fLo = fm; }
+    }
+    return (lo + hi) / 2;
+  }
+  function getRates() {
+    var s = state.settings;
+    var infl = parseNum(s.inflation) / 100;
+    var hasDiscount = !(s.discount === '' || s.discount === null || s.discount === undefined);
+    var disc = Math.max(hasDiscount ? parseNum(s.discount) / 100 : infl, -0.999);
+    return { infl: infl, disc: disc, rM: Math.pow(1 + disc, 1 / 12) - 1 };
+  }
+  // Shared read-only context for every render: unit, decimals and rates.
+  function ctx() {
+    var d = parseInt(state.settings.decimals, 10);
+    return { d: isNaN(d) ? 0 : d, u: state.settings.unit || '', rates: getRates() };
+  }
+
+  // -------------------- Plan computations --------------------
+  function computeService(s, amount, rates) {
+    if (!(amount > 0)) return null;
+    var downPct = Math.max(0, Math.min(100, parseNum(s.downPct)));
+    var n = Math.max(1, Math.round(parseNum(s.count)) || 1);
+    var span = parseNum(s.months) > 0 ? parseNum(s.months) : n;
+    var feeType = s.feeType || 'none';
+    var feeVal = parseNum(s.feeValue);
+    var extraPct = Math.max(0, parseNum(s.extraFeePct));
+
+    var down = amount * downPct / 100;
+    var financed = amount - down;
+    var extra = financed * extraPct / 100;
+    var inst, totalFinancedCost;
+
+    if (feeType === 'annual' && feeVal > 0) {
+      var rm = Math.pow(1 + feeVal / 100, 1 / 12) - 1;
+      inst = rm > 0
+        ? (financed + extra) * rm / (1 - Math.pow(1 + rm, -n))
+        : (financed + extra) / n;
+      totalFinancedCost = inst * n;
+    } else {
+      var rate = feeType === 'percent' ? feeVal / 100 : 0;
+      var fixed = feeType === 'fixed' ? feeVal : 0;
+      totalFinancedCost = financed * (1 + rate) + fixed + extra;
+      inst = totalFinancedCost / n;
+    }
+
+    var total = down + inst * n;
+    var step = span / n;
+    var pv = down;
+    var flows = [];
+    if (financed > 0) flows.push({ t: 0, v: financed });
+    for (var k = 1; k <= n; k++) {
+      var t = k * step;
+      pv += inst / Math.pow(1 + rates.rM, t);
+      flows.push({ t: t, v: -inst });
+    }
+    var irrM = irrPeriodic(flows);
+    var annual = irrM === null ? null : Math.pow(1 + irrM, 12) - 1;
+    var real = annual === null ? null : (1 + annual) / (1 + rates.infl) - 1;
+
+    return { down: down, inst: inst, n: n, span: span, total: total, pv: pv, feeAmount: total - amount, annual: annual, realRate: real };
+  }
+
+  function computeLoanOption(amount, annualPct, n, rates) {
+    if (!(amount > 0)) return null;
+    var n2 = Math.max(1, Math.round(n) || 1);
+    var a = parseNum(annualPct) / 100;
+    var rm = Math.pow(1 + a, 1 / 12) - 1;
+    var inst = rm > 0 ? amount * rm / (1 - Math.pow(1 + rm, -n2)) : amount / n2;
+    var pv = 0;
+    for (var k = 1; k <= n2; k++) pv += inst / Math.pow(1 + rates.rM, k);
+    return {
+      down: 0, inst: inst, n: n2, span: n2, total: inst * n2, pv: pv,
+      feeAmount: inst * n2 - amount, annual: a, realRate: (1 + a) / (1 + rates.infl) - 1
+    };
+  }
+
+  function analyzePurchase(p, c) {
+    var name = (p.name && p.name.trim()) || (p.type === 'cash' ? 'خرید نقدی' : 'گزینه');
+    if (p.type === 'cash') {
+      var price = parseNum(p.cashPrice);
+      return { id: p.id, name: name, type: 'cash', cashPrice: price, pv: price, total: price, irrAnnual: null, realRate: null };
+    }
+    var down = parseNum(p.down);
+    var count = Math.max(0, Math.round(parseNum(p.count)));
+    var inst = parseNum(p.installmentAmount);
+    var pv = down, total = down;
+    for (var i = 1; i <= count; i++) {
+      pv += inst / Math.pow(1 + c.rates.rM, i);
+      total += inst;
+    }
+    var irrAnnual = null, realRate = null;
+    if (c.cashRef && c.cashRef > down && count > 0 && inst > 0) {
+      var cfs = [c.cashRef - down];
+      for (var j = 0; j < count; j++) cfs.push(-inst);
+      var irrM = irr(cfs);
+      if (irrM !== null) {
+        irrAnnual = Math.pow(1 + irrM, 12) - 1;
+        realRate = (1 + irrAnnual) / (1 + c.rates.infl) - 1;
+      }
+    }
+    return { id: p.id, name: name, type: 'installment', down: down, count: count, inst: inst, pv: pv, total: total, irrAnnual: irrAnnual, realRate: realRate };
+  }
+
+  function analyzeLoan(l, c) {
+    var amount = parseNum(l.amount);
+    var payment = parseNum(l.installment) + parseNum(l.monthlyFee);
+    var count = Math.max(0, Math.round(parseNum(l.count)));
+    var upfront = parseNum(l.upfrontFee);
+    var cfs = [];
+    if (count === 0) {
+      cfs[0] = amount - upfront;
+    } else if (l.timing === 'begin') {
+      cfs[0] = amount - upfront - payment;
+      for (var k = 1; k < count; k++) cfs[k] = -payment;
+    } else {
+      cfs[0] = amount - upfront;
+      for (var j = 1; j <= count; j++) cfs[j] = -payment;
+    }
+    var totalRepaid = upfront + count * payment;
+    var annual = null, real = null;
+    if (count > 0) {
+      var irrM = irr(cfs);
+      if (irrM !== null) {
+        annual = Math.pow(1 + irrM, 12) - 1;
+        real = (1 + annual) / (1 + c.rates.infl) - 1;
+      }
+    }
+    return {
+      id: l.id, name: (l.name && l.name.trim()) || 'وام', amount: amount, totalRepaid: totalRepaid,
+      nominalInterest: totalRepaid - amount, annual: annual, real: real, payment: payment, count: count
+    };
+  }
+
+  // -------------------- Small HTML builders --------------------
+  function metricRow(k, v, primary) {
+    return '<div class="metric' + (primary ? ' primary' : '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+  }
+  function statBox(k, v, color) {
+    return '<div class="stat"><div class="k">' + k + '</div><div class="big-num"' + (color ? ' style="color:' + color + '"' : '') + '>' + v + '</div></div>';
+  }
+  function rankCell(isWinner, idx) {
+    return '<td><span class="rank-badge">' + (isWinner ? '★' : (idx + 1)) + '</span></td>';
+  }
+  function tableWrap(title, head, body) {
+    return '<div class="table-card"><h3 class="table-title">' + title + '</h3><div class="table-wrap"><table class="comparison-table">' +
+      '<thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div></div>';
+  }
+
+  // -------------------- Preferences & settings --------------------
+  function renderSettings() {
+    $all('[data-setting]').forEach(function (el) {
+      var v = state.settings[el.dataset.setting];
+      el.value = (v === null || v === undefined) ? '' : v;
+    });
+    $('#fontSelect').value = state.settings.font || 'Vazirmatn';
+    $('#themeToggle').textContent = state.settings.theme === 'dark' ? '☀️ حالت روشن' : '🌙 حالت شب';
+    $('#digitsToggle').textContent = useFa() ? '123 ارقام انگلیسی' : '۱۲۳ ارقام فارسی';
+    applyPrefs();
+  }
+  function applyPrefs() {
+    var s = state.settings;
+    document.body.dataset.theme = s.theme === 'dark' ? 'dark' : 'light';
+    var fonts = {
+      Vazirmatn: "'Vazirmatn', Tahoma, 'Segoe UI', sans-serif",
+      Tahoma: "Tahoma, 'Segoe UI', system-ui, sans-serif",
+      IRANSans: "'IRANSans', 'IRANSansX', 'Vazirmatn', Tahoma, sans-serif",
+      System: "system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif"
+    };
+    document.body.style.fontFamily = fonts[s.font] || fonts.Vazirmatn;
+    $all('.unit-label').forEach(function (el) { el.textContent = s.unit || ''; });
+  }
+  function setDrawer(open) {
+    $('#settingsDrawer').classList.toggle('open', open);
+    $('#settingsScrim').classList.toggle('open', open);
+    $('#settingsBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  // -------------------- Purchase tab --------------------
+  function renderPurchases() {
+    var list = $('#purchaseList');
+    list.innerHTML = '';
+    state.purchases.forEach(function (p) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = p.id;
+      var badge = p.type === 'cash'
+        ? '<span class="badge good">💵 نقدی</span>'
+        : '<span class="badge brand">📅 اقساطی</span>';
+      var fields = p.type === 'cash'
+        ? '<label>قیمت نقدی<input type="text" inputmode="decimal" data-field="cashPrice" value="' + escapeHtml(p.cashPrice) + '"></label>'
+        : '<div class="grid-3">' +
+            '<label>پیش‌پرداخت<input type="text" inputmode="decimal" data-field="down" value="' + escapeHtml(p.down) + '"></label>' +
+            '<label>تعداد اقساط<input type="text" inputmode="numeric" data-field="count" value="' + escapeHtml(p.count) + '"></label>' +
+            '<label>مبلغ هر قسط<input type="text" inputmode="decimal" data-field="installmentAmount" value="' + escapeHtml(p.installmentAmount) + '"></label>' +
+          '</div>';
+      card.innerHTML =
+        '<div class="card-head">' + badge +
+          '<input class="name-input" data-field="name" value="' + escapeHtml(p.name) + '" placeholder="نام">' +
+          '<button class="btn-icon danger" data-action="remove" title="حذف" type="button">✕</button>' +
+        '</div><div class="card-body">' + fields + '</div><div class="result" data-result></div>';
+      list.appendChild(card);
+    });
+  }
+
+  function renderPurchaseResult(r, c) {
+    var d = c.d, u = c.u;
+    if (r.type === 'cash') {
+      if (r.cashPrice <= 0) return '<div class="muted">قیمت نقدی را وارد کنید</div>';
+      return metricRow('قیمت نقدی', fmt(r.cashPrice, d) + ' ' + u, true) +
+        metricRow('ارزش امروز', fmt(r.pv, d) + ' ' + u) +
+        '<div class="row-badges">' + winnerBadge(r, c) + '</div>' +
+        '<div class="note info">💵 پرداخت فوری — تورم تأثیری ندارد</div>' +
+        barHtml(r, c);
+    }
+    if (r.total <= 0) return '<div class="muted">اطلاعات را وارد کنید</div>';
+    var html = metricRow('جمع اسمی پرداختی', fmt(r.total, d) + ' ' + u) +
+      metricRow('ارزش امروز', fmt(r.pv, d) + ' ' + u, true);
+    if (r.irrAnnual !== null) {
+      html += metricRow('نرخ مؤثر سالانه', fmtPct(r.irrAnnual * 100, 1));
+      html += metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.realRate * 100, 1));
+    }
+    html += '<div class="row-badges">' + winnerBadge(r, c);
+    if (r.realRate !== null) {
+      html += r.realRate < 0 ? '<span class="badge good">بهتر از نقد</span>' : '<span class="badge bad">گران‌تر از نقد</span>';
+    }
+    html += '</div>';
+    if (!c.cashRef) html += '<div class="note">برای محاسبه نرخ سود، یک گزینه «خرید نقدی» اضافه کنید</div>';
+    return html + barHtml(r, c);
+  }
+  function winnerBadge(r, c) {
+    if (r.isWinner) return '<span class="badge good">★ بهترین گزینه</span>';
+    if (c.minPV !== null) return '<span class="badge neutral">+' + fmt(r.pv - c.minPV, c.d) + ' گران‌تر</span>';
+    return '';
+  }
+  function barHtml(r, c) {
+    if (!(c.maxPV > 0) || !(r.pv > 0)) return '';
+    var pct = Math.max(4, Math.min(100, (r.pv / c.maxPV) * 100));
+    return '<div class="bar-wrap"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div><div class="bar-label">نسبت به گران‌ترین</div>';
+  }
+
+  function updatePurchase() {
+    var c = ctx();
+    var prices = state.purchases.filter(function (p) { return p.type === 'cash'; })
+      .map(function (p) { return parseNum(p.cashPrice); }).filter(function (x) { return x > 0; });
+    c.cashRef = prices.length ? Math.min.apply(null, prices) : null;
+    var results = state.purchases.map(function (p) { return analyzePurchase(p, c); });
+    var pvs = results.filter(function (r) { return r.pv > 0; }).map(function (r) { return r.pv; });
+    c.minPV = pvs.length ? Math.min.apply(null, pvs) : null;
+    c.maxPV = pvs.length ? Math.max.apply(null, pvs) : null;
+
+    state.purchases.forEach(function (p, idx) {
+      var card = $('#purchaseList .card[data-id="' + p.id + '"]');
+      if (!card) return;
+      var r = results[idx];
+      r.isWinner = c.minPV !== null && r.pv > 0 && Math.abs(r.pv - c.minPV) < 1e-9;
+      card.classList.toggle('winner', r.isWinner);
+      $('[data-result]', card).innerHTML = renderPurchaseResult(r, c);
+    });
+
+    var sumEl = $('#purchaseSummary');
+    if (!results.length) {
+      sumEl.innerHTML = '<div class="empty-state">هنوز گزینه‌ای اضافه نکرده‌اید</div>';
+    } else if (!pvs.length) {
+      sumEl.innerHTML = '<div class="empty-state">اطلاعات را وارد کنید</div>';
+    } else {
+      var winner = results.filter(function (r) { return r.isWinner; })[0];
+      var savings = c.maxPV - c.minPV;
+      var h = '<div class="summary-card"><div class="summary-head">★ بهترین گزینه</div>' +
+        '<div class="summary-name">' + escapeHtml(winner.name) + '</div>' +
+        '<div class="summary-row"><span class="k">ارزش امروز</span><span class="v">' + fmt(winner.pv, c.d) + ' ' + c.u + '</span></div>';
+      if (results.length > 1 && savings > 0.01) {
+        h += '<div class="summary-row"><span class="k">صرفه‌جویی نسبت به گران‌ترین</span><span class="v good">' + fmt(savings, c.d) + ' ' + c.u + '</span></div>';
+      }
+      if (winner.irrAnnual !== null) {
+        h += '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)</span><span class="v ' + (winner.realRate < 0 ? 'good' : 'bad') + '">' + fmtPct(winner.realRate * 100, 1) + '</span></div>';
+      }
+      h += '<div class="summary-badges">';
+      if (winner.type === 'cash') h += '<span class="badge good">خرید نقدی بهتر است</span>';
+      if (winner.realRate !== null && winner.realRate < 0) h += '<span class="badge good">زیر تورم — به‌صرفه</span>';
+      if (winner.realRate !== null && winner.realRate > 0) h += '<span class="badge bad">بالای تورم — گران</span>';
+      if (c.cashRef) h += '<span class="badge neutral">مرجع نقدی: ' + fmt(c.cashRef, c.d) + ' ' + c.u + '</span>';
+      sumEl.innerHTML = h + '</div></div>';
+    }
+
+    var tableEl = $('#comparisonTable');
+    if (results.length < 2) { tableEl.innerHTML = ''; return; }
+    var sorted = results.slice().sort(function (a, b) { return a.pv - b.pv; });
+    var body = '';
+    sorted.forEach(function (r, idx) {
+      var isW = idx === 0 && r.pv > 0;
+      body += '<tr' + (isW ? ' class="winner-row"' : '') + '>' + rankCell(isW, idx) +
+        '<td class="name-cell">' + escapeHtml(r.name) + '</td>' +
+        '<td>' + fmt(r.total, c.d) + '</td>' +
+        '<td><strong>' + fmt(r.pv, c.d) + '</strong></td>' +
+        '<td>' + (r.irrAnnual !== null ? fmtPct(r.irrAnnual * 100, 1) : '—') + '</td>' +
+        '<td>' + (r.realRate !== null ? fmtPct(r.realRate * 100, 1) : '—') + '</td></tr>';
+    });
+    tableEl.innerHTML = tableWrap('📊 جدول مقایسه', '<th>رتبه</th><th>گزینه</th><th>جمع اسمی</th><th>ارزش امروز</th><th>نرخ مؤثر</th><th>نرخ واقعی</th>', body);
+  }
+
+  // -------------------- Loans tab --------------------
+  function renderLoans() {
+    var list = $('#loanList');
+    list.innerHTML = '';
+    state.loans.forEach(function (l) {
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.dataset.id = l.id;
+      card.innerHTML =
+        '<div class="card-head"><span class="badge warn">🏦 وام</span>' +
+          '<input class="name-input" data-field="name" value="' + escapeHtml(l.name) + '" placeholder="نام وام">' +
+          '<button class="btn-icon danger" data-action="remove" title="حذف" type="button">✕</button></div>' +
+        '<div class="card-body"><div class="grid-3">' +
+          '<label>مبلغ دریافتی<input type="text" inputmode="decimal" data-field="amount" value="' + escapeHtml(l.amount) + '"></label>' +
+          '<label>هر قسط<input type="text" inputmode="decimal" data-field="installment" value="' + escapeHtml(l.installment) + '"></label>' +
+          '<label>تعداد<input type="text" inputmode="numeric" data-field="count" value="' + escapeHtml(l.count) + '"></label></div>' +
+        '<div class="grid-3 mt-8">' +
+          '<label>کارمزد اولیه<input type="text" inputmode="decimal" data-field="upfrontFee" value="' + escapeHtml(l.upfrontFee) + '"></label>' +
+          '<label>کارمزد ماهانه<input type="text" inputmode="decimal" data-field="monthlyFee" value="' + escapeHtml(l.monthlyFee) + '"></label>' +
+          '<label>زمان قسط<select data-field="timing">' +
+            '<option value="end"' + (l.timing === 'end' ? ' selected' : '') + '>آخر ماه</option>' +
+            '<option value="begin"' + (l.timing === 'begin' ? ' selected' : '') + '>اول ماه</option>' +
+          '</select></label></div></div>' +
+        '<div class="result" data-result></div>';
+      list.appendChild(card);
+    });
+  }
+
+  function renderLoanResult(r, c) {
+    if (r.amount <= 0) return '<div class="muted">اطلاعات را وارد کنید</div>';
+    var html = metricRow('مبلغ وام (دریافتی)', fmt(r.amount, c.d) + ' ' + c.u) +
+      metricRow('جمع بازپرداخت', fmt(r.totalRepaid, c.d) + ' ' + c.u) +
+      metricRow('سود اسمی پرداختی', fmt(r.nominalInterest, c.d) + ' ' + c.u);
+    if (r.annual !== null) {
+      html += metricRow('نرخ مؤثر سالانه', fmtPct(r.annual * 100, 1), true) +
+        metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.real * 100, 1));
+    }
+    html += '<div class="row-badges">';
+    if (r.annual !== null) {
+      html += r.real < 0 ? '<span class="badge good">✓ منطقی — ارزان‌تر از تورم</span>' : '<span class="badge bad">✗ گران — بالاتر از تورم</span>';
+      if (c.isBest) html += '<span class="badge neutral">کم‌هزینه‌ترین</span>';
+    }
+    return html + '</div>';
+  }
+
+  function updateLoans() {
+    var c = ctx();
+    var results = state.loans.map(function (l) { return analyzeLoan(l, c); });
+    var rates = results.filter(function (r) { return r.annual !== null; }).map(function (r) { return r.annual; });
+    var minRate = rates.length ? Math.min.apply(null, rates) : null;
+
+    state.loans.forEach(function (l, idx) {
+      var card = $('#loanList .card[data-id="' + l.id + '"]');
+      if (!card) return;
+      var r = results[idx];
+      var isBest = minRate !== null && r.annual !== null && Math.abs(r.annual - minRate) < 1e-9;
+      card.classList.toggle('winner', isBest);
+      $('[data-result]', card).innerHTML = renderLoanResult(r, { d: c.d, u: c.u, isBest: isBest });
+    });
+
+    var sumEl = $('#loanSummary');
+    if (!results.length) {
+      sumEl.innerHTML = '<div class="empty-state">هنوز وامی اضافه نکرده‌اید</div>';
+      return;
+    }
+    var best = results.filter(function (r) { return r.annual !== null; })
+      .sort(function (a, b) { return a.annual - b.annual; })[0];
+    if (!best) {
+      sumEl.innerHTML = '<div class="empty-state">اطلاعات وام را کامل کنید</div>';
+      return;
+    }
+    var rr = best.real;
+    var h = '<div class="summary-card' + (rr < 0 ? '' : ' no-winner') + '">' +
+      '<div class="summary-head">' + (rr < 0 ? '✓ کم‌هزینه‌ترین وام — منطقی' : '⚠️ کم‌هزینه‌ترین وام — گران') + '</div>' +
+      '<div class="summary-name">' + escapeHtml(best.name) + '</div>' +
+      '<div class="summary-row"><span class="k">نرخ مؤثر سالانه</span><span class="v">' + fmtPct(best.annual * 100, 1) + '</span></div>' +
+      '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)</span><span class="v ' + (rr < 0 ? 'good' : 'bad') + '">' + fmtPct(rr * 100, 1) + '</span></div>' +
+      '<div class="summary-badges">' +
+      (rr < 0 ? '<span class="badge good">✓ ارزان‌تر از تورم</span>' : '<span class="badge bad">✗ بالاتر از تورم</span>') +
+      '<span class="badge neutral">تورم فعلی: ' + fmtPct(c.rates.infl * 100, 0) + '</span></div></div>';
+    sumEl.innerHTML = h;
+  }
+
+  // -------------------- BNPL services tab --------------------
+  function checkGroup(field, map, selected) {
+    var arr = selected || [];
+    var html = '<div class="check-group">';
+    Object.keys(map).forEach(function (k) {
+      html += '<label class="check-label"><input type="checkbox" data-sfield="' + field + '" data-val="' + k + '"' +
+        (arr.indexOf(k) >= 0 ? ' checked' : '') + '> ' + map[k] + '</label>';
+    });
+    return html + '</div>';
+  }
+  function selectOptions(map, cur) {
+    return Object.keys(map).map(function (k) {
+      return '<option value="' + k + '"' + (cur === k ? ' selected' : '') + '>' + map[k] + '</option>';
+    }).join('');
+  }
+  function newService() {
+    return {
+      id: uid(), name: 'سرویس جدید', status: 'active', updated: new Date().toISOString().slice(0, 10),
+      minAmount: '0', maxAmount: '50', downPct: '0', count: '4', months: '4',
+      feeType: 'none', feeValue: '0', extraFeePct: '0',
+      needsCheck: false, channels: ['online', 'in-person'], domains: ['goods'],
+      latePenalty: '', earlyPayoff: '', increaseTerms: '', notes: '', sourceUrl: ''
+    };
+  }
+  function svcInput(label, field, s, mode) {
+    return '<label>' + label + '<input type="text"' + (mode ? ' inputmode="' + mode + '"' : '') +
+      ' data-sfield="' + field + '" value="' + escapeHtml(s[field]) + '"></label>';
+  }
+  function renderServices() {
+    var list = $('#serviceList');
+    list.innerHTML = '';
+    state.services.forEach(function (s) {
+      var active = s.status === 'active';
+      var card = document.createElement('div');
+      card.className = 'svc-card' + (active ? '' : ' inactive');
+      card.dataset.id = s.id;
+      card.innerHTML =
+        '<div class="svc-title-row">' +
+          '<span class="badge ' + (active ? 'good' : 'bad') + '">' + (active ? 'فعال' : 'غیرفعال') + '</span>' +
+          '<input data-sfield="name" value="' + escapeHtml(s.name) + '" placeholder="نام سرویس / طرح">' +
+          '<button class="btn-icon danger" data-saction="remove" title="حذف" type="button">✕</button>' +
+        '</div>' +
+        '<div class="svc-fields">' +
+          '<label>وضعیت<select data-sfield="status"><option value="active"' + (active ? ' selected' : '') + '>فعال</option>' +
+            '<option value="inactive"' + (active ? '' : ' selected') + '>غیرفعال</option></select></label>' +
+          '<label>آخرین به‌روزرسانی<input type="date" data-sfield="updated" value="' + escapeHtml(s.updated || '') + '"></label>' +
+          svcInput('حداقل مبلغ', 'minAmount', s, 'decimal') +
+          svcInput('سقف اعتبار', 'maxAmount', s, 'decimal') +
+          svcInput('تعداد اقساط', 'count', s, 'numeric') +
+          svcInput('بازه (ماه)', 'months', s, 'numeric') +
+          svcInput('پیش‌پرداخت (٪)', 'downPct', s, 'decimal') +
+          '<label>نوع کارمزد<select data-sfield="feeType">' + selectOptions(FEE_TYPES, s.feeType) + '</select></label>' +
+          svcInput('مقدار کارمزد (٪ یا مبلغ)', 'feeValue', s, 'decimal') +
+          svcInput('حق اشتراک (٪)', 'extraFeePct', s, 'decimal') +
+        '</div>' +
+        '<div class="svc-section-label">کانال خرید</div>' + checkGroup('channels', CHANNELS, s.channels) +
+        '<div class="svc-section-label">حوزه‌ها</div>' + checkGroup('domains', DOMAINS, s.domains) +
+        '<div class="mt-8"><label class="check-label"><input type="checkbox" data-sfield="needsCheck"' + (s.needsCheck ? ' checked' : '') + '> نیاز به چک، سفته یا ضامن دارد</label></div>' +
+        '<details class="svc-more"><summary>شرایط، توضیحات و منبع</summary><div class="svc-more-body">' +
+          '<div class="svc-fields two">' +
+            svcInput('جریمه دیرکرد', 'latePenalty', s) +
+            svcInput('پرداخت زودهنگام', 'earlyPayoff', s) +
+          '</div>' +
+          svcInput('شرایط افزایش سقف', 'increaseTerms', s) +
+          svcInput('توضیحات', 'notes', s) +
+          '<label>لینک منبع<input type="text" class="ltr" data-sfield="sourceUrl" value="' + escapeHtml(s.sourceUrl) + '"></label>' +
+        '</div></details>' +
+        '<div class="svc-result" data-sresult></div>';
+      list.appendChild(card);
+    });
+    refreshServicePreviews();
+    renderStale();
+  }
+
+  function refreshServicePreviews() {
+    var c = ctx();
+    var amount = parseNum(state.decision.amount);
+    state.services.forEach(function (s) {
+      var card = $('#serviceList .svc-card[data-id="' + s.id + '"]');
+      if (!card) return;
+      var r = computeService(s, amount, c.rates);
+      var html = '<div class="metrics-row">';
+      if (r) {
+        html += '<span>مبلغ نمونه: <b>' + fmt(amount, c.d) + ' ' + c.u + '</b></span>' +
+          '<span>پیش‌پرداخت: <b>' + fmt(r.down, c.d) + '</b></span>' +
+          '<span>هر قسط: <b>' + fmt(r.inst, c.d) + '</b></span>' +
+          '<span>جمع بازپرداخت: <b>' + fmt(r.total, c.d) + '</b></span>' +
+          '<span>ارزش امروز: <b>' + fmt(r.pv, c.d) + '</b></span>' +
+          '<span>نرخ مؤثر: <b>' + (r.annual !== null ? fmtPct(r.annual * 100, 1) : '—') + '</b></span>' +
+          '<span>نرخ واقعی: <b>' + (r.realRate !== null ? fmtPct(r.realRate * 100, 1) : '—') + '</b></span>';
+      } else {
+        html += '<span>مبلغ نمونه را در تب «انتخاب هوشمند» وارد کنید.</span>';
+      }
+      html += '</div>';
+      if (s.sourceUrl) {
+        html += '<div class="source-line">منبع: <a href="' + escapeHtml(s.sourceUrl) + '" target="_blank" rel="noopener">' + escapeHtml(s.sourceUrl) + '</a> — به‌روزرسانی: ' + escapeHtml(fmtDate(s.updated)) + '</div>';
+      } else {
+        html += '<div class="source-line">منبع ثبت نشده — به‌روزرسانی: ' + escapeHtml(fmtDate(s.updated)) + '</div>';
+      }
+      $('[data-sresult]', card).innerHTML = html;
+    });
+  }
+
+  function staleInfo() {
+    var max = 0;
+    state.services.forEach(function (s) {
+      var t = new Date(s.updated || '').getTime();
+      if (!isNaN(t) && t > max) max = t;
+    });
+    if (!max) return { stale: true, days: null };
+    var days = Math.floor((Date.now() - max) / 86400000);
+    return { stale: days > STALE_DAYS, days: days, date: new Date(max) };
+  }
+  function renderStale() {
+    var info = staleInfo();
+    var html;
+    if (info.stale && info.days === null) {
+      html = '<div class="banner">⚠️ تاریخ به‌روزرسانی هیچ سرویسی ثبت نشده است.</div>';
+    } else if (info.stale) {
+      html = '<div class="banner">⚠️ قدیمی‌ترین داده‌ها ' + fmt(info.days, 0) + ' روز پیش به‌روزرسانی شده‌اند (آخرین تاریخ: ' + fmtDate(info.date.toISOString()) + '). پیش از تصمیم، اعداد را بررسی کنید.</div>';
+    } else {
+      html = '<div class="banner ok">✓ داده‌ها تازه هستند — آخرین به‌روزرسانی: ' + fmtDate(info.date.toISOString()) + (info.days > 0 ? ' (' + fmt(info.days, 0) + ' روز پیش)' : '') + '</div>';
+    }
+    ['#staleBnpl', '#staleDecide'].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.innerHTML = html;
+    });
+  }
+
+  // -------------------- Decision engine --------------------
+  function renderDecisionForm() {
+    var dec = state.decision;
+    $all('[data-dec]').forEach(function (el) {
+      var v = dec[el.dataset.dec];
+      if (el.type === 'checkbox') el.checked = !!v;
+      else el.value = v === undefined || v === null ? '' : v;
+    });
+  }
+
+  // Returns the reasons a BNPL plan cannot satisfy the current need. Empty array = compatible.
+  function incompatibleReasons(sv, dec, c) {
+    var reasons = [];
+    var amount = parseNum(dec.amount);
+    var mn = parseNum(sv.minAmount), mx = parseNum(sv.maxAmount);
+    if (sv.status !== 'active') reasons.push('غیرفعال است');
+    if (mx > 0 && amount > mx + 1e-9) reasons.push('سقف اعتبار (' + fmt(mx, c.d) + ' ' + c.u + ') کمتر از مبلغ خرید است');
+    if (mn > 0 && amount < mn - 1e-9) reasons.push('حداقل مبلغ طرح ' + fmt(mn, c.d) + ' ' + c.u + ' است');
+    var span = parseNum(sv.months) || parseNum(sv.count);
+    if (dec.maxMonths !== 'any' && span > parseNum(dec.maxMonths)) reasons.push('بازه بازپرداخت (' + fmt(span, 0) + ' ماه) بیش از حد انتخاب‌شده است');
+    if (dec.channel !== 'any' && (sv.channels || []).indexOf(dec.channel) < 0) reasons.push(dec.channel === 'online' ? 'خرید آنلاین پشتیبانی نمی‌شود' : 'خرید حضوری پشتیبانی نمی‌شود');
+    if (sv.needsCheck && !dec.hasCheck) reasons.push('نیاز به چک، سفته یا ضامن دارد');
+    if (dec.domain !== 'any' && (sv.domains || []).indexOf(dec.domain) < 0) reasons.push('حوزه «' + DOMAINS[dec.domain] + '» را پوشش نمی‌دهد');
+    return reasons;
+  }
+
+  function updateDecision() {
+    var dec = state.decision;
+    var c = ctx();
+    var amount = parseNum(dec.amount);
+    var sumEl = $('#decisionSummary'), waitEl = $('#waitCompare'), resEl = $('#decisionResults'), incEl = $('#decisionIncompatible');
+
+    if (!(amount > 0)) {
+      sumEl.innerHTML = '<div class="empty-state">مبلغ خرید را وارد کنید</div>';
+      waitEl.innerHTML = resEl.innerHTML = incEl.innerHTML = '';
+      return;
+    }
+
+    var compatible = [], incompatible = [];
+    state.services.forEach(function (sv) {
+      var reasons = incompatibleReasons(sv, dec, c);
+      if (reasons.length) { incompatible.push({ name: sv.name, reasons: reasons }); return; }
+      var calc = computeService(sv, amount, c.rates);
+      if (calc) compatible.push({ kind: 'bnpl', name: sv.name, calc: calc, svc: sv });
+    });
+
+    // Other financing options
+    var others = [];
+    if (dec.cashOn) {
+      others.push({
+        kind: 'cash', name: 'خرید نقدی (پرداخت یکجا)',
+        calc: { down: amount, inst: 0, n: 0, span: 0, total: amount, pv: amount, annual: null, realRate: null }
+      });
+    }
+    function addLoanOption(flag, rate, count, title) {
+      if (!flag) return;
+      var calc = computeLoanOption(amount, rate, parseNum(count), c.rates);
+      if (calc) others.push({ kind: 'loan', name: title + ' (' + fmt(parseNum(rate), 0) + '٪ سالانه، ' + fmt(parseNum(count), 0) + ' قسط)', calc: calc });
+    }
+    addLoanOption(dec.bankOn, dec.bankRate, dec.bankCount, 'وام بانکی');
+    addLoanOption(dec.cardOn, dec.cardRate, dec.cardCount, 'کارت اعتباری');
+
+    var waitCalc = null;
+    if (dec.waitOn) {
+      var wm = Math.max(1, Math.round(parseNum(dec.waitMonths)));
+      var g = parseNum(dec.goodsInflation) / 100;
+      var futurePrice = amount * Math.pow(1 + g, wm / 12);
+      var pvWait = futurePrice / Math.pow(1 + c.rates.rM, wm);
+      waitCalc = { months: wm, goodsInfl: g, futurePrice: futurePrice, pv: pvWait, extra: futurePrice - amount, monthlySave: futurePrice / wm };
+      others.push({
+        kind: 'wait', name: 'صبر ' + fmt(wm, 0) + ' ماه و خرید نقدی',
+        calc: { down: 0, inst: futurePrice / wm, n: wm, span: wm, total: futurePrice, pv: pvWait, feeAmount: futurePrice - amount, annual: g, realRate: (1 + g) / (1 + c.rates.infl) - 1 }
+      });
+    }
+
+    var all = compatible.concat(others).sort(function (a, b) { return a.calc.pv - b.calc.pv; });
+    var minPV = all.length ? all[0].calc.pv : null;
+    var maxPV = all.length ? all[all.length - 1].calc.pv : null;
+    var kindLabel = { bnpl: 'BNPL', cash: 'نقدی', loan: 'وام/کارت', wait: 'انتظار' };
+
+    // Summary
+    if (!all.length) {
+      sumEl.innerHTML = '<div class="empty-state">هیچ گزینه سازگاری پیدا نشد. فیلترها یا داده‌های سرویس‌ها را تغییر دهید.</div>';
+    } else {
+      var w = all[0], wc = w.calc;
+      var h = '<div class="summary-card"><div class="summary-head">★ ارزان‌ترین گزینه از نظر ارزش امروز</div>' +
+        '<div class="summary-name">' + escapeHtml(w.name) + '</div>' +
+        '<div class="summary-row"><span class="k">ارزش امروز پرداخت‌ها</span><span class="v">' + fmt(wc.pv, c.d) + ' ' + c.u + '</span></div>';
+      if (wc.inst > 0 && wc.n > 0) {
+        h += '<div class="summary-row"><span class="k">' + (w.kind === 'wait' ? 'پس‌انداز ماهانه لازم' : 'هر قسط') + '</span><span class="v">' + fmt(wc.inst, c.d) + ' ' + c.u + '</span></div>';
+      }
+      var extraCost = Math.max(0, wc.total - amount);
+      h += '<div class="summary-row"><span class="k">هزینه اضافه نسبت به قیمت نقدی</span><span class="v ' + (extraCost > 0.005 ? 'bad' : 'good') + '">' + fmt(extraCost, c.d) + ' ' + c.u + '</span></div>';
+      if (all.length > 1 && maxPV - minPV > 0.01) {
+        h += '<div class="summary-row"><span class="k">صرفه‌جویی نسبت به گران‌ترین گزینه</span><span class="v good">' + fmt(maxPV - minPV, c.d) + ' ' + c.u + ' (' + fmtPct(((maxPV - minPV) / maxPV) * 100, 1) + ')</span></div>';
+      }
+      if (wc.annual !== null && wc.annual !== undefined) {
+        h += '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)</span><span class="v ' + (wc.realRate < 0 ? 'good' : 'bad') + '">' + fmtPct(wc.realRate * 100, 1) + '</span></div>';
+      }
+      h += '<div class="summary-badges"><span class="badge neutral">نوع: ' + kindLabel[w.kind] + '</span>';
+      if (wc.realRate !== null && wc.realRate !== undefined) {
+        if (w.kind === 'bnpl' && wc.annual !== null && wc.annual < 0.0001) h += '<span class="badge good">بدون کارمزد — ارزان‌تر از نقد و تورم</span>';
+        else if (wc.realRate < 0) h += '<span class="badge good">زیر تورم — به‌صرفه</span>';
+        else h += '<span class="badge bad">بالاتر از تورم — گران</span>';
+      }
+      if (w.kind === 'bnpl' && w.svc && w.svc.updated) h += '<span class="badge neutral">به‌روزرسانی داده: ' + fmtDate(w.svc.updated) + '</span>';
+      sumEl.innerHTML = h + '</div></div>';
+    }
+
+    // Buy now vs wait
+    if (waitCalc) {
+      var waitCheaper = waitCalc.pv < amount;
+      var diff = Math.abs(amount - waitCalc.pv);
+      var wh = '<div class="table-card"><h3 class="table-title">⏳ خرید فوری در برابر انتظار</h3><div class="wait-box">' +
+        statBox('قیمت نقدی امروز', fmt(amount, c.d) + ' ' + c.u) +
+        statBox('قیمت بعد از ' + fmt(waitCalc.months, 0) + ' ماه (تورم کالا ' + fmtPct(waitCalc.goodsInfl * 100, 0) + ')', fmt(waitCalc.futurePrice, c.d) + ' ' + c.u) +
+        statBox('هزینه اسمی انتظار (گران‌تر شدن)', '+' + fmt(waitCalc.extra, c.d) + ' ' + c.u, 'var(--bad-ink)') +
+        statBox('ارزش امروز خرید بعد از ' + fmt(waitCalc.months, 0) + ' ماه', fmt(waitCalc.pv, c.d) + ' ' + c.u, 'var(--ok-ink)') +
+        statBox('پس‌انداز ماهانه لازم برای خرید نقدی', fmt(waitCalc.monthlySave, c.d) + ' ' + c.u) +
+        '</div><div class="note ' + (waitCheaper ? 'ok' : 'bad') + '">' +
+        'ارزش امروز خرید بعدی ' + fmt(diff, c.d) + ' ' + c.u + ' ' + (waitCheaper ? 'کمتر' : 'بیشتر') + ' از خرید امروز است؛ بنابراین از نظر ریاضی «' + (waitCheaper ? 'انتظار' : 'خرید فوری') + '» ارزان‌تر تمام می‌شود. ' +
+        'پس‌انداز ماهانه لازم ' + fmt(waitCalc.monthlySave, c.d) + ' ' + c.u + ' است؛ بررسی کنید که از مازاد ماهانه شما در تب «سلامت مالی» کمتر باشد.</div></div>';
+      waitEl.innerHTML = wh;
+    } else {
+      waitEl.innerHTML = '';
+    }
+
+    // Ranking table
+    if (all.length) {
+      var body = '';
+      all.forEach(function (o, idx) {
+        var cc = o.calc, isW = idx === 0;
+        body += '<tr' + (isW ? ' class="winner-row"' : '') + '>' + rankCell(isW, idx) +
+          '<td class="name-cell">' + escapeHtml(o.name) + ' <span class="badge neutral">' + kindLabel[o.kind] + '</span></td>' +
+          '<td>' + fmt(cc.down, c.d) + '</td>' +
+          '<td>' + (cc.inst ? fmt(cc.inst, c.d) : '—') + '</td>' +
+          '<td>' + fmt(cc.total, c.d) + '</td>' +
+          '<td><strong>' + fmt(cc.pv, c.d) + '</strong></td>' +
+          '<td>' + (hasNum(cc.annual) ? fmtPct(cc.annual * 100, 1) : '—') + '</td>' +
+          '<td>' + (hasNum(cc.realRate) ? fmtPct(cc.realRate * 100, 1) : '—') + '</td>' +
+          '<td>' + (maxPV - cc.pv > 0.005 ? fmt(maxPV - cc.pv, c.d) : '—') + '</td></tr>';
+      });
+      resEl.innerHTML = tableWrap('📊 رتبه‌بندی همه گزینه‌های سازگار',
+        '<th>رتبه</th><th>گزینه</th><th>پیش‌پرداخت</th><th>قسط ماهانه</th><th>جمع پرداخت</th><th>ارزش امروز</th><th>نرخ مؤثر سالانه</th><th>نرخ واقعی</th><th>صرفه‌جویی نسبت به گران‌ترین</th>', body);
+    } else {
+      resEl.innerHTML = '';
+    }
+
+    // Incompatible services
+    if (incompatible.length) {
+      var ih = '<div class="table-card"><h3 class="table-title">⚠️ سرویس‌های سازگار با نیاز شما نیستند</h3><div class="options-grid">';
+      incompatible.forEach(function (it) {
+        ih += '<div class="inc-card"><div class="inc-name">' + escapeHtml(it.name) + '</div><ul class="reason-list">';
+        it.reasons.forEach(function (rs) { ih += '<li>• ' + escapeHtml(rs) + '</li>'; });
+        ih += '</ul></div>';
+      });
+      incEl.innerHTML = ih + '</div></div>';
+    } else {
+      incEl.innerHTML = '';
+    }
+  }
+  function hasNum(v) { return v !== null && v !== undefined; }
+
+  // -------------------- Health tab --------------------
+  function renderHealthForm() {
+    var h = state.health;
+    $all('[data-hea]').forEach(function (el) {
+      var v = h[el.dataset.hea];
+      el.value = v === undefined || v === null ? '' : v;
+    });
+  }
+
+  function updateHealth() {
+    var c = ctx();
+    var h = state.health;
+    var income = parseNum(h.income), fixed = parseNum(h.fixed);
+    var installments = parseNum(h.currentInst) + parseNum(h.newInst);
+    var savings = parseNum(h.savings);
+    var sumEl = $('#healthSummary'), calEl = $('#healthCalendar');
+
+    if (!(income > 0)) {
+      sumEl.innerHTML = '<div class="empty-state">درآمد ماهانه را وارد کنید</div>';
+      calEl.innerHTML = '';
+      return;
+    }
+    var totalOut = fixed + installments;
+    var free = income - totalOut;
+    var ratioInst = installments / income * 100;
+    var ratioAll = totalOut / income * 100;
+    var alert = ratioInst > 35 || ratioAll > 80 || free < 0;
+
+    var h1 = '<div class="summary-card' + (alert ? ' no-winner' : '') + '">' +
+      '<div class="summary-head">' + (alert ? '⚠️ وضعیت نیازمند توجه' : '✓ وضعیت متعادل') + '</div>' +
+      '<div class="summary-name">مازاد ماهانه: ' + fmt(free, c.d) + ' ' + c.u + '</div>' +
+      '<div class="summary-row"><span class="k">نسبت اقساط به درآمد</span><span class="v ' + (ratioInst > 35 ? 'bad' : (ratioInst > 20 ? '' : 'good')) + '">' + fmtPct(ratioInst, 1) + '</span></div>' +
+      '<div class="summary-row"><span class="k">نسبت کل هزینه‌ها (ثابت + قسط) به درآمد</span><span class="v ' + (ratioAll > 100 ? 'bad' : (ratioAll > 80 ? '' : 'good')) + '">' + fmtPct(ratioAll, 1) + '</span></div>' +
+      '<div class="summary-badges">';
+    if (ratioInst > 35) h1 += '<span class="badge bad">⛔ بار قسط بالا است (بالای ۳۵٪)</span>';
+    else if (ratioInst > 20) h1 += '<span class="badge warn">⚠️ بار قسط متوسط است (۲۰ تا ۳۵٪)</span>';
+    else h1 += '<span class="badge good">✓ بار قسط قابل مدیریت است</span>';
+    if (free < 0) h1 += '<span class="badge bad">⛔ هزینه‌ها از درآمد بیشتر است</span>';
+    if (installments > 0) h1 += '<span class="badge neutral">حداکثر قسط پیشنهادی (۳۵٪ درآمد): ' + fmt(income * 0.35, c.d) + ' ' + c.u + '</span>';
+    sumEl.innerHTML = h1 + '</div></div>';
+
+    var low = 3 * fixed, high = 6 * fixed;
+    var gap = Math.max(0, low - savings);
+    var realSavings = savings / (1 + c.rates.infl);
+    var loss = savings - realSavings;
+
+    var cal = '<div class="table-card"><h3 class="table-title">📅 تقویم نقدینگی ۱۲ ماه آینده</h3><div class="wait-box">' +
+      statBox('هزینه ثابت ماهانه', fmt(fixed, c.d) + ' ' + c.u) +
+      statBox('مجموع اقساط ماهانه', fmt(installments, c.d) + ' ' + c.u) +
+      statBox('صندوق ذخیره پیشنهادی (۳ تا ۶ ماه هزینه ثابت)', fmt(low, c.d) + ' تا ' + fmt(high, c.d) + ' ' + c.u) +
+      statBox('کسری صندوق ذخیره (تا ۳ ماه)', fmt(gap, c.d) + ' ' + c.u, gap > 0 ? 'var(--bad-ink)' : 'var(--ok-ink)') +
+      statBox('ارزش خرید پس‌انداز یک سال بعد (تورم ' + fmtPct(c.rates.infl * 100, 0) + ')', fmt(realSavings, c.d) + ' ' + c.u + ' <span style="font-size:12px;color:var(--muted)">(کاهش ' + fmt(loss, c.d) + ')</span>', 'var(--bad-ink)') +
+      '</div>';
+
+    var bal = savings, firstNeg = null, minBal = savings, minMonth = 1, cells = '';
+    for (var m = 1; m <= 12; m++) {
+      bal += free;
+      if (bal < minBal) { minBal = bal; minMonth = m; }
+      if (bal < 0 && firstNeg === null) firstNeg = m;
+      cells += '<div class="cal-cell ' + (bal < 0 ? 'neg' : 'ok') + '"><div class="m">ماه ' + fmt(m, 0) + '</div><div class="b">' + fmt(bal, c.d) + '</div></div>';
+    }
+    cal += '<div style="margin-top:14px;font-size:12px;color:var(--muted)">موجودی نقدی تجمعی با شروع از پس‌انداز فعلی (' + fmt(savings, c.d) + ' ' + c.u + '):</div>' +
+      '<div class="cal-grid">' + cells + '</div>';
+    if (free < 0) {
+      cal += '<div class="note bad" style="margin-top:10px">⛔ درآمد ماهانه از هزینه‌ها و اقساط کمتر است. هر ماه ' + fmt(-free, c.d) + ' ' + c.u + ' از پس‌انداز کم می‌شود' + (firstNeg ? ' و در ماه ' + fmt(firstNeg, 0) + ' پول شما تمام می‌شود.' : '.') + ' قسط جدید نگیرید و هزینه‌ها را کم کنید.</div>';
+    } else if (firstNeg) {
+      cal += '<div class="note" style="margin-top:10px">⚠️ دام نقدینگی: در ماه ' + fmt(firstNeg, 0) + ' موجودی شما منفی می‌شود. پیش از گرفتن قسط جدید، صندوق ذخیره بسازید.</div>';
+    } else {
+      cal += '<div class="note ok" style="margin-top:10px">✓ در ۱۲ ماه آینده موجودی شما منفی نمی‌شود. کمترین موجودی: ' + fmt(minBal, c.d) + ' ' + c.u + ' در ماه ' + fmt(minMonth, 0) + '.</div>';
+    }
+    calEl.innerHTML = cal + '</div>';
+  }
+
+  // -------------------- Scenarios --------------------
+  function loadScenarios() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(SCEN_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveScenarios(arr) {
+    try { localStorage.setItem(SCEN_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function renderScenarios() {
+    var sel = $('#scenarioSelect');
+    var cur = sel.value;
+    var arr = loadScenarios();
+    var html = '<option value="">— سناریوی ذخیره‌شده —</option>';
+    arr.forEach(function (sc, i) {
+      html += '<option value="' + i + '">' + escapeHtml(sc.name) + ' — ' + escapeHtml(fmtDate(sc.savedAt)) + '</option>';
+    });
+    sel.innerHTML = html;
+    if (cur !== '' && arr[cur]) sel.value = cur;
+  }
+
+  // -------------------- Render all & refresh --------------------
+  function refreshResults() {
+    applyPrefs();
+    updatePurchase();
+    updateLoans();
+    updateDecision();
+    updateHealth();
+    refreshServicePreviews();
+  }
+  function renderAll() {
+    renderSettings();
+    renderPurchases();
+    renderLoans();
+    renderServices();
+    renderDecisionForm();
+    renderHealthForm();
+    renderScenarios();
+    refreshResults();
+    renderStale();
+  }
+
+  // -------------------- Data import / update helpers --------------------
+  function normalizeServices(arr) {
+    return arr.map(function (raw) {
+      var base = newService();
+      var s = Object.assign(base, raw);
+      s.id = raw.id || base.id;
+      s.channels = Array.isArray(raw.channels) ? raw.channels : base.channels;
+      s.domains = Array.isArray(raw.domains) ? raw.domains : base.domains;
+      s.needsCheck = !!raw.needsCheck;
+      return s;
+    });
+  }
+  function extractServices(data) {
+    var arr = Array.isArray(data) ? data : (data && Array.isArray(data.services) ? data.services : null);
+    return arr && arr.length ? arr : null;
+  }
+  function applyServices(arr) {
+    state.services = normalizeServices(arr);
+    save();
+    renderServices();
+    updateDecision();
+  }
+  function showUpdateMsg(text, cls) {
+    var el = $('#updateMsg');
+    el.innerHTML = text ? '<div class="banner ' + (cls || 'info') + '">' + escapeHtml(text) + '</div>' : '';
+  }
+
+  // -------------------- Events --------------------
+  // One delegated handler for every input in the page.
+  function onFieldEvent(e) {
+    var el = e.target;
+    if (!el || !el.dataset) return;
+    var toggle = el.tagName === 'SELECT' || el.type === 'checkbox';
+    if (toggle ? e.type !== 'change' : e.type !== 'input') return;
+    var ds = el.dataset;
+
+    if (ds.setting) {
+      state.settings[ds.setting] = el.value;
+      save();
+      refreshResults();
+      return;
+    }
+    if (ds.dec) {
+      state.decision[ds.dec] = el.type === 'checkbox' ? el.checked : el.value;
+      save();
+      updateDecision();
+      if (ds.dec === 'amount') refreshServicePreviews();
+      return;
+    }
+    if (ds.hea) {
+      state.health[ds.hea] = el.value;
+      save();
+      updateHealth();
+      return;
+    }
+    if (ds.sfield) {
+      var sv = state.services.filter(function (x) { return x.id === el.closest('.svc-card').dataset.id; })[0];
+      if (!sv) return;
+      var field = ds.sfield;
+      if (field === 'channels' || field === 'domains') {
+        var arr = Array.isArray(sv[field]) ? sv[field].slice() : [];
+        if (el.checked) { if (arr.indexOf(ds.val) < 0) arr.push(ds.val); }
+        else arr = arr.filter(function (x) { return x !== ds.val; });
+        sv[field] = arr;
+      } else if (el.type === 'checkbox') {
+        sv[field] = el.checked;
+      } else {
+        sv[field] = el.value;
+      }
+      save();
+      if (field === 'status') {
+        var card = el.closest('.svc-card');
+        var active = sv.status === 'active';
+        card.classList.toggle('inactive', !active);
+        var badge = $('.svc-title-row .badge', card);
+        badge.className = 'badge ' + (active ? 'good' : 'bad');
+        badge.textContent = active ? 'فعال' : 'غیرفعال';
+      }
+      refreshServicePreviews();
+      updateDecision();
+      renderStale();
+      return;
+    }
+    if (ds.field) {
+      var card2 = el.closest('.card');
+      if (!card2) return;
+      var list = card2.closest('#purchaseList') ? state.purchases : (card2.closest('#loanList') ? state.loans : null);
+      if (!list) return;
+      var item = list.filter(function (x) { return x.id === card2.dataset.id; })[0];
+      if (!item) return;
+      item[ds.field] = el.value;
+      save();
+      if (list === state.purchases) updatePurchase(); else updateLoans();
+    }
+  }
+  document.addEventListener('input', onFieldEvent);
+  document.addEventListener('change', onFieldEvent);
+
+  // Remove purchase / loan cards
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-action="remove"]') : null;
+    if (!btn) return;
+    var card = btn.closest('.card');
+    if (!card) return;
+    var id = card.dataset.id;
+    if (card.closest('#purchaseList')) {
+      state.purchases = state.purchases.filter(function (x) { return x.id !== id; });
+      save(); renderPurchases(); updatePurchase();
+    } else if (card.closest('#loanList')) {
+      state.loans = state.loans.filter(function (x) { return x.id !== id; });
+      save(); renderLoans(); updateLoans();
+    }
+  });
+
+  // Service removal
+  $('#serviceList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-saction="remove"]') : null;
+    if (!btn) return;
+    var id = btn.closest('.svc-card').dataset.id;
+    state.services = state.services.filter(function (x) { return x.id !== id; });
+    save(); renderServices(); updateDecision();
+  });
+
+  // Settings drawer
+  $('#settingsBtn').addEventListener('click', function () { setDrawer(true); });
+  $('#closeSettings').addEventListener('click', function () { setDrawer(false); });
+  $('#settingsScrim').addEventListener('click', function () { setDrawer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+
+  // Display prefs
+  $('#themeToggle').addEventListener('click', function () {
+    state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    save();
+    renderSettings();
+  });
+  $('#digitsToggle').addEventListener('click', function () {
+    state.settings.digits = useFa() ? 'en' : 'fa';
+    save();
+    renderAll();
+  });
+  $('#fontSelect').addEventListener('change', function (e) {
+    state.settings.font = e.target.value;
+    save();
+    applyPrefs();
+  });
+
+  // Tabs
+  $all('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      $all('.tab').forEach(function (t) { t.classList.remove('active'); });
+      $all('.tab-panel').forEach(function (p) { p.classList.remove('active'); });
+      tab.classList.add('active');
+      $('#tab-' + tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'decide') updateDecision();
+      if (tab.dataset.tab === 'health') updateHealth();
+      if (tab.dataset.tab === 'bnpl') { renderStale(); refreshServicePreviews(); }
+    });
+  });
+
+  // Add buttons
+  $('#addCash').addEventListener('click', function () {
+    state.purchases.push({ id: uid(), type: 'cash', name: 'خرید نقدی', cashPrice: '' });
+    save(); renderPurchases(); updatePurchase();
+  });
+  $('#addInstallment').addEventListener('click', function () {
+    state.purchases.push({ id: uid(), type: 'installment', name: 'گزینه اقساطی', down: '', count: '', installmentAmount: '' });
+    save(); renderPurchases(); updatePurchase();
+  });
+  $('#addLoan').addEventListener('click', function () {
+    state.loans.push({ id: uid(), name: 'وام جدید', amount: '', installment: '', count: '', upfrontFee: '0', monthlyFee: '0', timing: 'end' });
+    save(); renderLoans(); updateLoans();
+  });
+  $('#addService').addEventListener('click', function () {
+    state.services.push(newService());
+    save(); renderServices(); updateDecision();
+  });
+
+  // Update URL
+  var urlInput = $('#updateUrl');
+  urlInput.value = state.updateUrl || '';
+  urlInput.addEventListener('input', function () {
+    state.updateUrl = urlInput.value.trim();
+    save();
+  });
+
+  $('#checkUpdate').addEventListener('click', function () {
+    var url = (state.updateUrl || '').trim();
+    if (!url) { showUpdateMsg('آدرس فایل به‌روزرسانی را وارد کنید.', 'bad'); return; }
+    showUpdateMsg('در حال بررسی به‌روزرسانی...', 'info');
+    fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var arr = extractServices(data);
+      if (!arr) throw new Error('ساختار فایل درست نیست');
+      state.lastUpdateCheck = new Date().toISOString();
+      applyServices(arr);
+      showUpdateMsg('به‌روزرسانی انجام شد: ' + fmt(state.services.length, 0) + ' سرویس جایگزین شد (زمان بررسی: ' + fmtDate(state.lastUpdateCheck) + ').', 'ok');
+    }).catch(function (err) {
+      showUpdateMsg('خواندن فایل ممکن نشد: ' + err.message + '. اگر صفحه را از روی فایل باز کرده‌اید، فایل JSON را با «ورود JSON» وارد کنید.', 'bad');
+    });
+  });
+
+  // Export / Import / Reset
+  $('#exportData').addEventListener('click', function () {
+    var payload = { version: 3, exportedAt: new Date().toISOString(), services: state.services };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'bnpl-services.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    showUpdateMsg('فایل JSON سرویس‌ها ساخته شد.', 'ok');
+  });
+  $('#importDataBtn').addEventListener('click', function () { $('#importData').click(); });
+  $('#importData').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var arr = extractServices(JSON.parse(String(reader.result)));
+        if (!arr) throw new Error('ساختار فایل درست نیست');
+        applyServices(arr);
+        showUpdateMsg('ورود انجام شد: ' + fmt(state.services.length, 0) + ' سرویس بارگذاری شد.', 'ok');
+      } catch (err) {
+        showUpdateMsg('فایل معتبر نیست: ' + err.message, 'bad');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+  $('#resetDefaults').addEventListener('click', function () {
+    if (!confirm('همه سرویس‌ها به داده‌های پیش‌فرض برگردند؟')) return;
+    applyServices(clone(DEFAULT_SERVICES));
+    showUpdateMsg('داده‌های پیش‌فرض بازگردانده شد.', 'ok');
+  });
+
+  // Scenarios
+  $('#saveScenario').addEventListener('click', function () {
+    var name = prompt('نام سناریو:');
+    if (name === null) return;
+    name = name.trim();
+    if (!name) { alert('نام سناریو خالی است.'); return; }
+    var arr = loadScenarios();
+    var snapshot = clone(state);
+    var idx = arr.push({ name: name, savedAt: new Date().toISOString(), state: snapshot }) - 1;
+    saveScenarios(arr);
+    renderScenarios();
+    $('#scenarioSelect').value = String(idx);
+  });
+  $('#loadScenario').addEventListener('click', function () {
+    var idx = $('#scenarioSelect').value;
+    if (idx === '') { alert('اول یک سناریو انتخاب کنید.'); return; }
+    var sc = loadScenarios()[+idx];
+    if (!sc) return;
+    if (!confirm('سناریوی «' + sc.name + '» بارگذاری شود؟ داده‌های فعلی جایگزین می‌شوند.')) return;
+    var keep = { theme: state.settings.theme, digits: state.settings.digits, font: state.settings.font };
+    state = mergeState(sc.state);
+    Object.assign(state.settings, keep);
+    save();
+    renderAll();
+  });
+  $('#deleteScenario').addEventListener('click', function () {
+    var idx = $('#scenarioSelect').value;
+    if (idx === '') { alert('اول یک سناریو انتخاب کنید.'); return; }
+    var arr = loadScenarios();
+    if (!arr[+idx]) return;
+    if (!confirm('سناریوی «' + arr[+idx].name + '» حذف شود؟')) return;
+    arr.splice(+idx, 1);
+    saveScenarios(arr);
+    renderScenarios();
+  });
+
+  // -------------------- Init --------------------
+  renderAll();
+})();
+</script>
+</body>
+</html>
