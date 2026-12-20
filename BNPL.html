@@ -77,7 +77,7 @@
   @media (max-width: 600px) { .pill { padding: 6px 10px; font-size: 11px; } .brand h1 { font-size: 15px; } .brand-mark { width: 34px; height: 34px; font-size: 16px; } }
 
   /* ============ PAGE HEAD ============ */
-  .page-head { padding: 26px 0 6px; }
+  .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 18px; padding: 26px 0 6px; }
   .page-head h2 { margin: 0 0 4px; font-size: 24px; font-weight: 800; letter-spacing: -.2px; }
   .page-head p { margin: 0; color: var(--muted); font-size: 13px; }
   @media (max-width: 600px) { .page-head { padding: 16px 0 4px; } .page-head h2 { font-size: 19px; } }
@@ -153,11 +153,24 @@
 
   /* ============ SCENARIO BAR ============ */
   .scenario-bar {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    margin: 12px 0 0; font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    padding: 5px; background: var(--surface); border: 1px solid var(--line);
+    border-radius: 14px; box-shadow: var(--shadow); font-size: 12px; color: var(--muted);
   }
-  .scenario-bar select { flex: 1; min-width: 180px; max-width: 300px; width: auto; padding: 7px 10px; font-size: 12px; border-radius: 10px; }
-  .scenario-bar .btn { padding: 7px 12px; font-size: 12px; }
+  .scenario-bar .scenario-label { padding: 0 6px 0 4px; font-weight: 600; white-space: nowrap; }
+  .scenario-bar select {
+    width: auto; flex: 1 1 150px; min-width: 130px; max-width: 220px;
+    padding: 6px 8px; font-size: 12px; border-radius: 9px; border-color: var(--line);
+  }
+  .scenario-bar .btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; border-color: transparent; background: transparent; }
+  .scenario-bar .btn:hover { background: var(--brand-soft); }
+  .scenario-bar .btn-primary { background: var(--brand); }
+  .scenario-bar .btn-primary:hover { background: var(--brand-2); }
+  .scenario-bar .btn-danger:hover { background: var(--bad-soft); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn:disabled:hover { border-color: var(--line-2); color: var(--ink-2); background: var(--surface); }
+  .scenario-bar .btn:disabled { background: transparent; border-color: transparent; }
+  @media (max-width: 600px) { .scenario-bar { flex: 1 1 100%; } .scenario-bar .scenario-label { display: none; } }
 
   /* ============ CARDS & PANELS ============ */
   .card, .svc-card, .panel-box, .table-card, .update-bar {
@@ -444,14 +457,16 @@
 
 <div class="container">
   <div class="page-head">
-    <h2>مقایسه هوشمند تصمیم مالی</h2>
-    <p>ارزش امروز پرداخت‌ها را با هم مقایسه کنید و پیش از خرید تصمیم بگیرید.</p>
-    <div class="scenario-bar">
-      <span>سناریوها:</span>
-      <select id="scenarioSelect" class="pill"><option value="">— سناریوی ذخیره‌شده —</option></select>
-      <button id="saveScenario" class="btn" type="button">💾 ذخیره</button>
-      <button id="loadScenario" class="btn" type="button">📂 بارگذاری</button>
-      <button id="deleteScenario" class="btn btn-danger" type="button">🗑 حذف</button>
+    <div>
+      <h2>مقایسه هوشمند تصمیم مالی</h2>
+      <p>ارزش امروز پرداخت‌ها را با هم مقایسه کنید و پیش از خرید تصمیم بگیرید.</p>
+    </div>
+    <div class="scenario-bar" role="group" aria-label="سناریوها">
+      <span class="scenario-label">سناریوها</span>
+      <select id="scenarioSelect" aria-label="سناریوی ذخیره‌شده"><option value="">انتخاب سناریوی ذخیره‌شده…</option></select>
+      <button id="loadScenario" class="btn" type="button" title="بارگذاری سناریوی انتخاب‌شده" disabled>📂 بارگذاری</button>
+      <button id="deleteScenario" class="btn btn-danger" type="button" title="حذف سناریوی انتخاب‌شده" disabled>🗑 حذف</button>
+      <button id="saveScenario" class="btn btn-primary" type="button" title="ذخیره وضعیت فعلی به‌عنوان سناریو">💾 ذخیره</button>
     </div>
   </div>
 
@@ -1737,12 +1752,18 @@
     var sel = $('#scenarioSelect');
     var cur = sel.value;
     var arr = loadScenarios();
-    var html = '<option value="">— سناریوی ذخیره‌شده —</option>';
+    var html = '<option value="">انتخاب سناریوی ذخیره‌شده…</option>';
     arr.forEach(function (sc, i) {
       html += '<option value="' + i + '">' + escapeHtml(sc.name) + ' — ' + escapeHtml(fmtDate(sc.savedAt)) + '</option>';
     });
     sel.innerHTML = html;
     if (cur !== '' && arr[cur]) sel.value = cur;
+    updateScenarioButtons();
+  }
+  function updateScenarioButtons() {
+    var has = $('#scenarioSelect').value !== '';
+    $('#loadScenario').disabled = !has;
+    $('#deleteScenario').disabled = !has;
   }
 
   // -------------------- Render all & refresh --------------------
@@ -2064,6 +2085,7 @@
     saveScenarios(arr);
     renderScenarios();
   });
+  $('#scenarioSelect').addEventListener('change', updateScenarioButtons);
 
   // -------------------- Init --------------------
   renderGlossary();
