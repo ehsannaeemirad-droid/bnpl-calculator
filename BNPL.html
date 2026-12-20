@@ -360,6 +360,31 @@
   .drawer-note { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.8; }
   .drawer-note + .drawer-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
 
+  /* ============ TERM HELP ============ */
+  .help-btn {
+    display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+    width: 18px; height: 18px; margin-inline-start: 5px; padding: 0; flex-shrink: 0;
+    border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface-2);
+    color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1;
+    cursor: pointer; transition: color .15s, border-color .15s;
+  }
+  .help-btn:hover, .help-btn:focus-visible, .help-btn[aria-expanded="true"] { color: var(--brand-ink); border-color: var(--brand-2); }
+  .help-pop {
+    position: fixed; z-index: 80; display: none; max-width: 300px; padding: 10px 12px;
+    border-radius: 12px; background: var(--ink); color: var(--bg);
+    font-size: 12px; line-height: 1.9; box-shadow: var(--shadow-lg);
+  }
+  .help-pop.open { display: block; }
+  .help-pop strong { display: block; margin-bottom: 2px; font-size: 12.5px; }
+  .glossary {
+    margin-top: 14px; padding: 0 16px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .glossary summary { cursor: pointer; padding: 12px 0; font-weight: 700; font-size: 13px; }
+  .glossary dl { margin: 0 0 12px; }
+  .glossary dt { font-weight: 700; font-size: 13px; margin-top: 10px; }
+  .glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
+
   .footer-note { text-align: center; font-size: 11px; color: var(--muted); margin: 24px 0 0; line-height: 1.9; }
 </style>
 </head>
@@ -396,10 +421,10 @@
   <div class="drawer-body">
     <p class="drawer-note">این مقادیر در همه تب‌ها استفاده می‌شوند و در مرورگر شما ذخیره می‌شوند.</p>
     <div class="grid">
-      <label>نرخ تورم سالانه (٪)
+      <label>نرخ تورم سالانه (٪)<button class="help-btn" type="button" data-help="inflation" aria-label="توضیح نرخ تورم">؟</button>
         <input type="text" inputmode="decimal" data-setting="inflation">
       </label>
-      <label>نرخ تنزیل سالانه (٪)
+      <label>نرخ تنزیل سالانه (٪)<button class="help-btn" type="button" data-help="discount" aria-label="توضیح نرخ تنزیل">؟</button>
         <input type="text" inputmode="decimal" data-setting="discount" placeholder="خالی = تورم">
       </label>
       <label>واحد پول
@@ -413,7 +438,7 @@
         </select>
       </label>
     </div>
-    <p class="drawer-note">فونت، ارقام فارسی/انگلیسی و حالت شب از نوار بالای صفحه تغییر می‌کنند.</p>
+    <p class="drawer-note">برای توضیح هر اصطلاح، روی دکمه «؟» کنار آن بزنید. فونت، ارقام فارسی/انگلیسی و حالت شب از نوار بالای صفحه تغییر می‌کنند.</p>
   </div>
 </aside>
 
@@ -453,6 +478,10 @@
       معیار مقایسه، «ارزش امروز» پرداخت‌هاست. هر گزینه با کمترین ارزش امروز برنده است.
       اگر نرخ واقعی کمتر از صفر باشد، اقساط از نقد به‌صرفه‌تر است.
     </div>
+    <details class="glossary" id="glossary">
+      <summary>📖 راهنمای اصطلاحات: ارزش امروز، نرخ واقعی، نرخ تنزیل و بقیه</summary>
+      <dl id="glossaryList"></dl>
+    </details>
   </section>
 
   <!-- ================= LOANS ================= -->
@@ -1044,8 +1073,44 @@
   }
 
   // -------------------- Small HTML builders --------------------
-  function metricRow(k, v, primary) {
-    return '<div class="metric' + (primary ? ' primary' : '') + '"><span class="k">' + k + '</span><span class="v">' + v + '</span></div>';
+  function metricRow(k, v, primary, helpKey) {
+    return '<div class="metric' + (primary ? ' primary' : '') + '"><span class="k">' + k + (helpKey ? helpBtn(helpKey) : '') + '</span><span class="v">' + v + '</span></div>';
+  }
+
+  // -------------------- Term help (single source for tooltips and glossary) --------------------
+  var HELP = {
+    inflation: { term: 'نرخ تورم سالانه', def: 'فرض شما درباره گران شدن قیمت‌ها در یک سال. مثلاً ۸۰٪ یعنی قیمت کالاها یک سال بعد ۸۰٪ بیشتر است. این عدد مبنای همه محاسبات است.' },
+    discount: { term: 'نرخ تنزیل سالانه', def: 'نرخی که با آن پرداخت آینده را به ارزش امروز تبدیل می‌کنیم. اگر خالی بگذارید، برابر با نرخ تورم است. نرخ بیشتر، اقساط آینده را کم‌ارزش‌تر و در نتیجه گران‌تر نشان می‌دهد؛ نرخ کمتر، عکس آن.' },
+    pv: { term: 'ارزش امروز', def: 'مبلغی که باید امروز کنار بگذارید تا از پس همه پرداخت‌های آینده (با احتساب نرخ تنزیل) برآیید. هرچه کمتر باشد، آن گزینه ارزان‌تر است.' },
+    nominal: { term: 'جمع اسمی پرداختی', def: 'مجموع پولی که بدون در نظر گرفتن ارزش زمانی پول می‌پردازید: پیش‌پرداخت به‌اضافه همه اقساط.' },
+    effective: { term: 'نرخ مؤثر سالانه', def: 'سود واقعی سالانه یک طرح یا وام با احتساب پیش‌پرداخت، کارمزد و زمان‌بندی اقساط. با نرخ سود بانکی قابل مقایسه است.' },
+    real: { term: 'نرخ واقعی (در برابر تورم)', def: 'نرخ مؤثر منهای تورم. منفی یعنی هزینه طرح از تورم کمتر است و از نظر ریاضی به‌صرفه است. مثبت یعنی بالاتر از تورم و گران است.' },
+    vsMax: { term: 'نسبت به گران‌ترین', def: 'نوار نشان می‌دهد ارزش امروز این گزینه چند درصد ارزش امروز گران‌ترین گزینه است. کوتاه‌تر بودن نوار بهتر است.' },
+    savings: { term: 'صرفه‌جویی نسبت به گران‌ترین', def: 'چقدر از گران‌ترین گزینه سازگار کمتر می‌پردازید، بر اساس ارزش امروز.' },
+    reserve: { term: 'صندوق ذخیره', def: 'پولی که برای روز مبادا کنار می‌گذارید. معمولاً ۳ تا ۶ برابر هزینه‌های ثابت ماهانه توصیه می‌شود.' },
+    debtRatio: { term: 'نسبت اقساط به درآمد', def: 'بخشی از درآمد ماهانه که صرف اقساط می‌شود. بالای ۳۵٪ هشدار جدی است و زیر ۲۰٪ مطلوب است.' },
+    costRatio: { term: 'نسبت کل هزینه‌ها به درآمد', def: 'سهم هزینه‌های ثابت و اقساط از درآمد ماهانه. بالای ۸۰٪ خطرناک است.' },
+    savingsInflation: { term: 'ارزش پس‌انداز یک سال بعد', def: 'اگر پس‌انداز نقدی امروز را یک سال نگه دارید، با تورم فعلی چقدر ارزش خرید دارد. تفاوت آن با مبلغ امروز، ضرر تورم است.' },
+    wait: { term: 'انتظار در برابر خرید فوری', def: 'اگر قیمت کالا کمتر از تورم سالانه بالا برود، صبر کردن ارزان‌تر است؛ اگر بیشتر بالا برود، خرید فوری ارزان‌تر است. مقایسه بر اساس ارزش امروز انجام می‌شود.' }
+  };
+  function helpBtn(key) {
+    return '<button class="help-btn" type="button" data-help="' + key + '" aria-label="توضیح این اصطلاح">؟</button>';
+  }
+  var helpPop = document.createElement('div');
+  helpPop.id = 'helpPop';
+  helpPop.className = 'help-pop';
+  helpPop.setAttribute('role', 'tooltip');
+  document.body.appendChild(helpPop);
+  function closeHelp() {
+    helpPop.classList.remove('open');
+    $all('.help-btn[aria-expanded="true"]').forEach(function (b) { b.removeAttribute('aria-expanded'); });
+  }
+  function renderGlossary() {
+    var el = $('#glossaryList');
+    if (!el) return;
+    el.innerHTML = Object.keys(HELP).map(function (k) {
+      return '<dt>' + HELP[k].term + '</dt><dd>' + HELP[k].def + '</dd>';
+    }).join('');
   }
   function statBox(k, v, color) {
     return '<div class="stat"><div class="k">' + k + '</div><div class="big-num"' + (color ? ' style="color:' + color + '"' : '') + '>' + v + '</div></div>';
@@ -1119,17 +1184,17 @@
     if (r.type === 'cash') {
       if (r.cashPrice <= 0) return '<div class="muted">قیمت نقدی را وارد کنید</div>';
       return metricRow('قیمت نقدی', fmt(r.cashPrice, d) + ' ' + u, true) +
-        metricRow('ارزش امروز', fmt(r.pv, d) + ' ' + u) +
+        metricRow('ارزش امروز', fmt(r.pv, d) + ' ' + u, false, 'pv') +
         '<div class="row-badges">' + winnerBadge(r, c) + '</div>' +
         '<div class="note info">💵 پرداخت فوری — تورم تأثیری ندارد</div>' +
         barHtml(r, c);
     }
     if (r.total <= 0) return '<div class="muted">اطلاعات را وارد کنید</div>';
-    var html = metricRow('جمع اسمی پرداختی', fmt(r.total, d) + ' ' + u) +
-      metricRow('ارزش امروز', fmt(r.pv, d) + ' ' + u, true);
+    var html = metricRow('جمع اسمی پرداختی', fmt(r.total, d) + ' ' + u, false, 'nominal') +
+      metricRow('ارزش امروز', fmt(r.pv, d) + ' ' + u, true, 'pv');
     if (r.irrAnnual !== null) {
-      html += metricRow('نرخ مؤثر سالانه', fmtPct(r.irrAnnual * 100, 1));
-      html += metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.realRate * 100, 1));
+      html += metricRow('نرخ مؤثر سالانه', fmtPct(r.irrAnnual * 100, 1), false, 'effective');
+      html += metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.realRate * 100, 1), false, 'real');
     }
     html += '<div class="row-badges">' + winnerBadge(r, c);
     if (r.realRate !== null) {
@@ -1147,7 +1212,7 @@
   function barHtml(r, c) {
     if (!(c.maxPV > 0) || !(r.pv > 0)) return '';
     var pct = Math.max(4, Math.min(100, (r.pv / c.maxPV) * 100));
-    return '<div class="bar-wrap"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div><div class="bar-label">نسبت به گران‌ترین</div>';
+    return '<div class="bar-wrap"><div class="bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div><div class="bar-label">نسبت به گران‌ترین: ' + fmt(pct, 0) + '٪' + helpBtn('vsMax') + '</div>';
   }
 
   function updatePurchase() {
@@ -1179,12 +1244,12 @@
       var savings = c.maxPV - c.minPV;
       var h = '<div class="summary-card"><div class="summary-head">★ بهترین گزینه</div>' +
         '<div class="summary-name">' + escapeHtml(winner.name) + '</div>' +
-        '<div class="summary-row"><span class="k">ارزش امروز</span><span class="v">' + fmt(winner.pv, c.d) + ' ' + c.u + '</span></div>';
+        '<div class="summary-row"><span class="k">ارزش امروز' + helpBtn('pv') + '</span><span class="v">' + fmt(winner.pv, c.d) + ' ' + c.u + '</span></div>';
       if (results.length > 1 && savings > 0.01) {
-        h += '<div class="summary-row"><span class="k">صرفه‌جویی نسبت به گران‌ترین</span><span class="v good">' + fmt(savings, c.d) + ' ' + c.u + '</span></div>';
+        h += '<div class="summary-row"><span class="k">صرفه‌جویی نسبت به گران‌ترین' + helpBtn('savings') + '</span><span class="v good">' + fmt(savings, c.d) + ' ' + c.u + '</span></div>';
       }
       if (winner.irrAnnual !== null) {
-        h += '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)</span><span class="v ' + (winner.realRate < 0 ? 'good' : 'bad') + '">' + fmtPct(winner.realRate * 100, 1) + '</span></div>';
+        h += '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)' + helpBtn('real') + '</span><span class="v ' + (winner.realRate < 0 ? 'good' : 'bad') + '">' + fmtPct(winner.realRate * 100, 1) + '</span></div>';
       }
       h += '<div class="summary-badges">';
       if (winner.type === 'cash') h += '<span class="badge good">خرید نقدی بهتر است</span>';
@@ -1207,7 +1272,7 @@
         '<td>' + (r.irrAnnual !== null ? fmtPct(r.irrAnnual * 100, 1) : '—') + '</td>' +
         '<td>' + (r.realRate !== null ? fmtPct(r.realRate * 100, 1) : '—') + '</td></tr>';
     });
-    tableEl.innerHTML = tableWrap('📊 جدول مقایسه', '<th>رتبه</th><th>گزینه</th><th>جمع اسمی</th><th>ارزش امروز</th><th>نرخ مؤثر</th><th>نرخ واقعی</th>', body);
+    tableEl.innerHTML = tableWrap('📊 جدول مقایسه', '<th>رتبه</th><th>گزینه</th><th>جمع اسمی' + helpBtn('nominal') + '</th><th>ارزش امروز' + helpBtn('pv') + '</th><th>نرخ مؤثر' + helpBtn('effective') + '</th><th>نرخ واقعی' + helpBtn('real') + '</th>', body);
   }
 
   // -------------------- Loans tab --------------------
@@ -1244,8 +1309,8 @@
       metricRow('جمع بازپرداخت', fmt(r.totalRepaid, c.d) + ' ' + c.u) +
       metricRow('سود اسمی پرداختی', fmt(r.nominalInterest, c.d) + ' ' + c.u);
     if (r.annual !== null) {
-      html += metricRow('نرخ مؤثر سالانه', fmtPct(r.annual * 100, 1), true) +
-        metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.real * 100, 1));
+      html += metricRow('نرخ مؤثر سالانه', fmtPct(r.annual * 100, 1), true, 'effective') +
+        metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.real * 100, 1), false, 'real');
     }
     html += '<div class="row-badges">';
     if (r.annual !== null) {
@@ -1285,8 +1350,8 @@
     var h = '<div class="summary-card' + (rr < 0 ? '' : ' no-winner') + '">' +
       '<div class="summary-head">' + (rr < 0 ? '✓ کم‌هزینه‌ترین وام — منطقی' : '⚠️ کم‌هزینه‌ترین وام — گران') + '</div>' +
       '<div class="summary-name">' + escapeHtml(best.name) + '</div>' +
-      '<div class="summary-row"><span class="k">نرخ مؤثر سالانه</span><span class="v">' + fmtPct(best.annual * 100, 1) + '</span></div>' +
-      '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)</span><span class="v ' + (rr < 0 ? 'good' : 'bad') + '">' + fmtPct(rr * 100, 1) + '</span></div>' +
+      '<div class="summary-row"><span class="k">نرخ مؤثر سالانه' + helpBtn('effective') + '</span><span class="v">' + fmtPct(best.annual * 100, 1) + '</span></div>' +
+      '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)' + helpBtn('real') + '</span><span class="v ' + (rr < 0 ? 'good' : 'bad') + '">' + fmtPct(rr * 100, 1) + '</span></div>' +
       '<div class="summary-badges">' +
       (rr < 0 ? '<span class="badge good">✓ ارزان‌تر از تورم</span>' : '<span class="badge bad">✗ بالاتر از تورم</span>') +
       '<span class="badge neutral">تورم فعلی: ' + fmtPct(c.rates.infl * 100, 0) + '</span></div></div>';
@@ -1412,7 +1477,7 @@
     if (info.stale && info.days === null) {
       html = '<div class="banner">⚠️ تاریخ به‌روزرسانی هیچ سرویسی ثبت نشده است.</div>';
     } else if (info.stale) {
-      html = '<div class="banner">⚠️ قدیمی‌ترین داده‌ها ' + fmt(info.days, 0) + ' روز پیش به‌روزرسانی شده‌اند (آخرین تاریخ: ' + fmtDate(info.date.toISOString()) + '). پیش از تصمیم، اعداد را بررسی کنید.</div>';
+      html = '<div class="banner">⚠️ داده‌ها قدیمی هستند: جدیدترین به‌روزرسانی ' + fmt(info.days, 0) + ' روز پیش بوده است (آخرین تاریخ: ' + fmtDate(info.date.toISOString()) + '). پیش از تصمیم، اعداد را بررسی کنید.</div>';
     } else {
       html = '<div class="banner ok">✓ داده‌ها تازه هستند — آخرین به‌روزرسانی: ' + fmtDate(info.date.toISOString()) + (info.days > 0 ? ' (' + fmt(info.days, 0) + ' روز پیش)' : '') + '</div>';
     }
@@ -1509,17 +1574,17 @@
       var w = all[0], wc = w.calc;
       var h = '<div class="summary-card"><div class="summary-head">★ ارزان‌ترین گزینه از نظر ارزش امروز</div>' +
         '<div class="summary-name">' + escapeHtml(w.name) + '</div>' +
-        '<div class="summary-row"><span class="k">ارزش امروز پرداخت‌ها</span><span class="v">' + fmt(wc.pv, c.d) + ' ' + c.u + '</span></div>';
+        '<div class="summary-row"><span class="k">ارزش امروز پرداخت‌ها' + helpBtn('pv') + '</span><span class="v">' + fmt(wc.pv, c.d) + ' ' + c.u + '</span></div>';
       if (wc.inst > 0 && wc.n > 0) {
         h += '<div class="summary-row"><span class="k">' + (w.kind === 'wait' ? 'پس‌انداز ماهانه لازم' : 'هر قسط') + '</span><span class="v">' + fmt(wc.inst, c.d) + ' ' + c.u + '</span></div>';
       }
       var extraCost = Math.max(0, wc.total - amount);
       h += '<div class="summary-row"><span class="k">هزینه اضافه نسبت به قیمت نقدی</span><span class="v ' + (extraCost > 0.005 ? 'bad' : 'good') + '">' + fmt(extraCost, c.d) + ' ' + c.u + '</span></div>';
       if (all.length > 1 && maxPV - minPV > 0.01) {
-        h += '<div class="summary-row"><span class="k">صرفه‌جویی نسبت به گران‌ترین گزینه</span><span class="v good">' + fmt(maxPV - minPV, c.d) + ' ' + c.u + ' (' + fmtPct(((maxPV - minPV) / maxPV) * 100, 1) + ')</span></div>';
+        h += '<div class="summary-row"><span class="k">صرفه‌جویی نسبت به گران‌ترین گزینه' + helpBtn('savings') + '</span><span class="v good">' + fmt(maxPV - minPV, c.d) + ' ' + c.u + ' (' + fmtPct(((maxPV - minPV) / maxPV) * 100, 1) + ')</span></div>';
       }
       if (wc.annual !== null && wc.annual !== undefined) {
-        h += '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)</span><span class="v ' + (wc.realRate < 0 ? 'good' : 'bad') + '">' + fmtPct(wc.realRate * 100, 1) + '</span></div>';
+        h += '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)' + helpBtn('real') + '</span><span class="v ' + (wc.realRate < 0 ? 'good' : 'bad') + '">' + fmtPct(wc.realRate * 100, 1) + '</span></div>';
       }
       h += '<div class="summary-badges"><span class="badge neutral">نوع: ' + kindLabel[w.kind] + '</span>';
       if (wc.realRate !== null && wc.realRate !== undefined) {
@@ -1535,7 +1600,7 @@
     if (waitCalc) {
       var waitCheaper = waitCalc.pv < amount;
       var diff = Math.abs(amount - waitCalc.pv);
-      var wh = '<div class="table-card"><h3 class="table-title">⏳ خرید فوری در برابر انتظار</h3><div class="wait-box">' +
+      var wh = '<div class="table-card"><h3 class="table-title">⏳ خرید فوری در برابر انتظار' + helpBtn('wait') + '</h3><div class="wait-box">' +
         statBox('قیمت نقدی امروز', fmt(amount, c.d) + ' ' + c.u) +
         statBox('قیمت بعد از ' + fmt(waitCalc.months, 0) + ' ماه (تورم کالا ' + fmtPct(waitCalc.goodsInfl * 100, 0) + ')', fmt(waitCalc.futurePrice, c.d) + ' ' + c.u) +
         statBox('هزینه اسمی انتظار (گران‌تر شدن)', '+' + fmt(waitCalc.extra, c.d) + ' ' + c.u, 'var(--bad-ink)') +
@@ -1565,7 +1630,7 @@
           '<td>' + (maxPV - cc.pv > 0.005 ? fmt(maxPV - cc.pv, c.d) : '—') + '</td></tr>';
       });
       resEl.innerHTML = tableWrap('📊 رتبه‌بندی همه گزینه‌های سازگار',
-        '<th>رتبه</th><th>گزینه</th><th>پیش‌پرداخت</th><th>قسط ماهانه</th><th>جمع پرداخت</th><th>ارزش امروز</th><th>نرخ مؤثر سالانه</th><th>نرخ واقعی</th><th>صرفه‌جویی نسبت به گران‌ترین</th>', body);
+        '<th>رتبه</th><th>گزینه</th><th>پیش‌پرداخت</th><th>قسط ماهانه</th><th>جمع پرداخت</th><th>ارزش امروز' + helpBtn('pv') + '</th><th>نرخ مؤثر سالانه' + helpBtn('effective') + '</th><th>نرخ واقعی' + helpBtn('real') + '</th><th>صرفه‌جویی نسبت به گران‌ترین' + helpBtn('savings') + '</th>', body);
     } else {
       resEl.innerHTML = '';
     }
@@ -1616,8 +1681,8 @@
     var h1 = '<div class="summary-card' + (alert ? ' no-winner' : '') + '">' +
       '<div class="summary-head">' + (alert ? '⚠️ وضعیت نیازمند توجه' : '✓ وضعیت متعادل') + '</div>' +
       '<div class="summary-name">مازاد ماهانه: ' + fmt(free, c.d) + ' ' + c.u + '</div>' +
-      '<div class="summary-row"><span class="k">نسبت اقساط به درآمد</span><span class="v ' + (ratioInst > 35 ? 'bad' : (ratioInst > 20 ? '' : 'good')) + '">' + fmtPct(ratioInst, 1) + '</span></div>' +
-      '<div class="summary-row"><span class="k">نسبت کل هزینه‌ها (ثابت + قسط) به درآمد</span><span class="v ' + (ratioAll > 100 ? 'bad' : (ratioAll > 80 ? '' : 'good')) + '">' + fmtPct(ratioAll, 1) + '</span></div>' +
+      '<div class="summary-row"><span class="k">نسبت اقساط به درآمد' + helpBtn('debtRatio') + '</span><span class="v ' + (ratioInst > 35 ? 'bad' : (ratioInst > 20 ? '' : 'good')) + '">' + fmtPct(ratioInst, 1) + '</span></div>' +
+      '<div class="summary-row"><span class="k">نسبت کل هزینه‌ها (ثابت + قسط) به درآمد' + helpBtn('costRatio') + '</span><span class="v ' + (ratioAll > 100 ? 'bad' : (ratioAll > 80 ? '' : 'good')) + '">' + fmtPct(ratioAll, 1) + '</span></div>' +
       '<div class="summary-badges">';
     if (ratioInst > 35) h1 += '<span class="badge bad">⛔ بار قسط بالا است (بالای ۳۵٪)</span>';
     else if (ratioInst > 20) h1 += '<span class="badge warn">⚠️ بار قسط متوسط است (۲۰ تا ۳۵٪)</span>';
@@ -1634,9 +1699,9 @@
     var cal = '<div class="table-card"><h3 class="table-title">📅 تقویم نقدینگی ۱۲ ماه آینده</h3><div class="wait-box">' +
       statBox('هزینه ثابت ماهانه', fmt(fixed, c.d) + ' ' + c.u) +
       statBox('مجموع اقساط ماهانه', fmt(installments, c.d) + ' ' + c.u) +
-      statBox('صندوق ذخیره پیشنهادی (۳ تا ۶ ماه هزینه ثابت)', fmt(low, c.d) + ' تا ' + fmt(high, c.d) + ' ' + c.u) +
+      statBox('صندوق ذخیره پیشنهادی (۳ تا ۶ ماه هزینه ثابت)' + helpBtn('reserve'), fmt(low, c.d) + ' تا ' + fmt(high, c.d) + ' ' + c.u) +
       statBox('کسری صندوق ذخیره (تا ۳ ماه)', fmt(gap, c.d) + ' ' + c.u, gap > 0 ? 'var(--bad-ink)' : 'var(--ok-ink)') +
-      statBox('ارزش خرید پس‌انداز یک سال بعد (تورم ' + fmtPct(c.rates.infl * 100, 0) + ')', fmt(realSavings, c.d) + ' ' + c.u + ' <span style="font-size:12px;color:var(--muted)">(کاهش ' + fmt(loss, c.d) + ')</span>', 'var(--bad-ink)') +
+      statBox('ارزش پس‌انداز یک سال بعد (تورم ' + fmtPct(c.rates.infl * 100, 0) + ')' + helpBtn('savingsInflation'), fmt(realSavings, c.d) + ' ' + c.u + ' <span style="font-size:12px;color:var(--muted)">(کاهش ' + fmt(loss, c.d) + ')</span>', 'var(--bad-ink)') +
       '</div>';
 
     var bal = savings, firstNeg = null, minBal = savings, minMonth = 1, cells = '';
@@ -1828,7 +1893,31 @@
   $('#settingsBtn').addEventListener('click', function () { setDrawer(true); });
   $('#closeSettings').addEventListener('click', function () { setDrawer(false); });
   $('#settingsScrim').addEventListener('click', function () { setDrawer(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setDrawer(false); closeHelp(); } });
+
+  // Term help popover
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-help]') : null;
+    if (!btn) { closeHelp(); return; }
+    e.preventDefault();
+    var key = btn.dataset.help;
+    if (helpPop.classList.contains('open') && helpPop.dataset.key === key) { closeHelp(); return; }
+    var item = HELP[key];
+    if (!item) return;
+    closeHelp();
+    helpPop.dataset.key = key;
+    helpPop.innerHTML = '<strong>' + item.term + '</strong>' + item.def;
+    helpPop.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    var r = btn.getBoundingClientRect();
+    var pw = helpPop.offsetWidth, ph = helpPop.offsetHeight;
+    var left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), window.innerWidth - pw - 8);
+    var top = r.bottom + 8;
+    if (top + ph > window.innerHeight - 8) top = Math.max(8, r.top - ph - 8);
+    helpPop.style.left = left + 'px';
+    helpPop.style.top = top + 'px';
+  });
+  window.addEventListener('resize', closeHelp);
 
   // Display prefs
   $('#themeToggle').addEventListener('click', function () {
@@ -1977,6 +2066,7 @@
   });
 
   // -------------------- Init --------------------
+  renderGlossary();
   renderAll();
 })();
 </script>
