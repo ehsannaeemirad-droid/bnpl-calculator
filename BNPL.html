@@ -351,7 +351,7 @@
     transform: translateX(105%); transition: transform .25s ease;
   }
   html[dir="rtl"] .drawer { transform: translateX(105%); }
-  .drawer.open { transform: none; }
+  html[dir="rtl"] .drawer.open, .drawer.open { transform: none; }
   .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); }
   .drawer-head h2 { margin: 0; font-size: 16px; font-weight: 800; }
   .drawer-body { padding: 16px 18px; overflow-y: auto; }
