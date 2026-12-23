@@ -398,6 +398,8 @@
   .glossary dt { font-weight: 700; font-size: 13px; margin-top: 10px; }
   .glossary dd { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.9; }
 
+  .comparison-table .btn { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+  .comparison-table td.winner-row { font-weight: 800; color: var(--ok-ink); }
   .footer-note { text-align: center; font-size: 11px; color: var(--muted); margin: 24px 0 0; line-height: 1.9; }
 </style>
 </head>
@@ -474,8 +476,12 @@
     <button class="tab active" data-tab="purchase" type="button">مقایسه خرید</button>
     <button class="tab" data-tab="loans" type="button">تحلیل وام</button>
     <button class="tab" data-tab="bnpl" type="button">سرویس‌های BNPL</button>
+    <button class="tab" data-tab="offers" type="button">پیشنهادهای آماده</button>
     <button class="tab" data-tab="decide" type="button">انتخاب هوشمند</button>
+    <button class="tab" data-tab="optimizer" type="button">ترکیب نقد و وام</button>
+    <button class="tab" data-tab="sensitivity" type="button">تحلیل حساسیت</button>
     <button class="tab" data-tab="health" type="button">سلامت مالی</button>
+    <button class="tab" data-tab="backup" type="button">پشتیبان و راهنما</button>
   </nav>
 
   <!-- ================= PURCHASE ================= -->
@@ -647,13 +653,139 @@
         <label>پس‌انداز فعلی (<span class="unit-label"></span>)
           <input type="text" inputmode="decimal" data-hea="savings">
         </label>
+        <label>ذخیره اضطراری هدف (ماه)
+          <input type="text" inputmode="numeric" data-hea="reserveMonths">
+        </label>
       </div>
     </div>
     <div id="healthSummary"></div>
     <div id="healthCalendar"></div>
     <div class="hint">
       <strong>راهنما:</strong> نسبت اقساط به درآمد بالای ۳۵٪ هشدار جدی است. روزهای منفی در تقویم یعنی در آن ماه پول شما تمام می‌شود.
-      صندوق ذخیره پیشنهادی ۳ تا ۶ برابر هزینه‌های ثابت ماهانه است. «اثر تورم» نشان می‌دهد پس‌انداز نقدی شما یک سال بعد با فرض تورم فعلی چقدر ارزش خرید دارد.
+      «ذخیره اضطراری هدف» را بر حسب ماه وارد کنید (۳ تا ۶ ماه نقطه شروع رایج است). «پوشش ذخیره» نشان می‌دهد پس‌انداز فعلی چند ماه هزینه ثابت را می‌پوشاند. «اثر تورم» نشان می‌دهد پس‌انداز نقدی شما یک سال بعد با فرض تورم فعلی چقدر ارزش خرید دارد.
+    </div>
+  </section>
+
+  <!-- ================= READY-MADE OFFERS ================= -->
+  <section id="tab-offers" class="tab-panel">
+    <div class="panel-box">
+      <h3 class="panel-title">🧾 پیشنهادهای آماده فروشندگان</h3>
+      <p class="muted" style="margin:0 0 12px">این جدول از فهرست ارائه‌شده توسط شما آمده است. اعداد بر حسب میلیون تومان هستند. «هزینه خرید اقساطی» مبلغی است که بابت فروش اقساطی از مبلغ کالا کسر می‌شود؛ «خالص دریافتی» مبلغ کالا منهای این هزینه است و «قسط ماهانه» مبلغی است که شما هر ماه می‌پردازید.</p>
+      <div class="grid">
+        <label>تامین‌کننده
+          <select data-offer="provider"><option value="all">همه</option><option value="اسنپ پی">اسنپ پی</option><option value="دیجی پی">دیجی پی</option><option value="ازکی وام">ازکی وام</option></select>
+        </label>
+        <label>مبلغ خرید (میلیون تومان)
+          <select data-offer="amount"><option value="all">همه</option><option value="70">۷۰</option><option value="100">۱۰۰</option><option value="150">۱۵۰</option><option value="200">۲۰۰</option><option value="300">۳۰۰</option><option value="400">۴۰۰</option></select>
+        </label>
+      </div>
+    </div>
+    <div id="offersSummary"></div>
+    <div id="offersTable"></div>
+    <div id="offerMsg"></div>
+    <div class="hint">
+      <strong>راهنما:</strong> «جمع پرداخت» برابر قسط ماهانه ضرب در تعداد اقساط است. «ارزش امروز» با نرخ تنزیل تنظیمات محاسبه می‌شود و «نرخ مؤثر سالانه» از مقایسه جمع پرداخت با مبلغ کالا به دست می‌آید.
+      دکمه «افزودن به مقایسه» این پیشنهاد را به‌صورت یک گزینه اقساطی در تب «مقایسه خرید» اضافه می‌کند.
+    </div>
+  </section>
+
+  <!-- ================= OPTIMIZER ================= -->
+  <section id="tab-optimizer" class="tab-panel">
+    <div class="panel-box">
+      <h3 class="panel-title">⚖️ بهینه‌سازی ترکیب پول نقد و وام</h3>
+      <p class="muted" style="margin:0 0 12px">مشخص کنید چقدر پول نقد دارید و چه مبلغی از آن را می‌خواهید نگه دارید. برنامه ترکیب‌های مختلف پیش‌پرداخت و وام را با هم مقایسه می‌کند.</p>
+      <div class="grid">
+        <label>قیمت نقدی خرید (<span class="unit-label"></span>)
+          <input type="text" inputmode="decimal" data-opt="price">
+        </label>
+        <label>پول نقد موجود
+          <input type="text" inputmode="decimal" data-opt="cash">
+        </label>
+        <label>ذخیره نقدی که می‌خواهید نگه دارید
+          <input type="text" inputmode="decimal" data-opt="reserve">
+        </label>
+        <label>نرخ مؤثر سالانه وام (٪)<button class="help-btn" type="button" data-help="effective">؟</button>
+          <input type="text" inputmode="decimal" data-opt="rate">
+        </label>
+        <label>مدت بازپرداخت (ماه)
+          <input type="text" inputmode="numeric" data-opt="months">
+        </label>
+        <label>هزینه ثابت اولیه وام
+          <input type="text" inputmode="decimal" data-opt="fee">
+        </label>
+        <label>پیش‌پرداخت دلخواه (اختیاری)
+          <input type="text" inputmode="decimal" data-opt="manual">
+        </label>
+      </div>
+      <div class="toolbar" style="margin:12px 0 0">
+        <button id="runOptimizer" type="button">📊 محاسبه و مقایسه ترکیب‌ها</button>
+        <button id="clearOptimizer" type="button">🧹 پاک‌کردن ورودی‌ها</button>
+      </div>
+    </div>
+    <div id="optimizerResult"></div>
+    <div class="hint">
+      <strong>راهنما:</strong> حداکثر پیش‌پرداخت برابر پول نقد موجود منهای ذخیره نقدی و هزینه ثابت وام است. برنامه چند ترکیب از پیش‌پرداخت را می‌سازد و ارزش امروز کل پرداخت‌ها را با هم مقایسه می‌کند.
+      ترکیبی که کمترین ارزش امروز را دارد، پیشنهاد اقتصادی مدل است. این محاسبه فرض می‌کند وام اقساط مساوی ماهانه دارد.
+    </div>
+  </section>
+
+  <!-- ================= SENSITIVITY ================= -->
+  <section id="tab-sensitivity" class="tab-panel">
+    <div class="panel-box">
+      <h3 class="panel-title">📈 تحلیل حساسیت خرید<button class="help-btn" type="button" data-help="sensitivity">؟</button></h3>
+      <p class="muted" style="margin:0 0 12px">اثر تغییر بازده جایگزین پول (نرخ تنزیل) را بر رتبه گزینه‌های خرید ببینید. این‌ها پیش‌بینی بازار نیستند؛ فرض‌های جایگزین شما هستند.</p>
+      <div class="grid">
+        <label>نرخ پایین (٪)
+          <input type="text" inputmode="decimal" data-sens="low">
+        </label>
+        <label>نرخ میانه (٪)
+          <input type="text" inputmode="decimal" data-sens="mid">
+        </label>
+        <label>نرخ بالا (٪)
+          <input type="text" inputmode="decimal" data-sens="high">
+        </label>
+      </div>
+      <div class="toolbar" style="margin:12px 0 0">
+        <button id="runSensitivity" type="button">📈 اجرای تحلیل حساسیت</button>
+      </div>
+    </div>
+    <div id="sensitivityResult"></div>
+    <div class="hint">
+      <strong>راهنما:</strong> گزینه‌ها از تب «مقایسه خرید» خوانده می‌شوند. در هر ستون، کمترین ارزش امروز اقتصادی‌ترین گزینه است. نرخ تنزیل تنظیمات برای این جدول استفاده نمی‌شود.
+    </div>
+  </section>
+
+  <!-- ================= BACKUP ================= -->
+  <section id="tab-backup" class="tab-panel">
+    <div class="panel-box">
+      <h3 class="panel-title">💾 ذخیره و بازیابی اطلاعات</h3>
+      <p class="muted" style="margin:0 0 12px">همه اطلاعات (تنظیمات، گزینه‌های خرید، وام‌ها، سرویس‌ها، انتخاب هوشمند، ترکیب نقد و وام، تحلیل حساسیت و سلامت مالی) در همین مرورگر ذخیره می‌شوند. برای انتقال بین دستگاه‌ها از فایل پشتیبان استفاده کنید.</p>
+      <div class="toolbar" style="margin:0">
+        <button id="backupExport" type="button">⬇️ دانلود پشتیبان JSON</button>
+        <button id="backupImportBtn" type="button">⬆️ بازیابی JSON</button>
+        <input type="file" id="backupImport" accept="application/json,.json" hidden>
+        <button id="resetAll" type="button">🗑 پاک‌کردن همه اطلاعات</button>
+      </div>
+      <div id="backupStatus" class="muted" aria-live="polite"></div>
+    </div>
+    <div class="panel-box" id="formulas">
+      <h3 class="panel-title">📐 تعاریف و فرمول‌ها</h3>
+      <h4 style="margin:10px 0 2px;font-size:13px">۱. ارزش امروز خرید</h4>
+      <p class="muted" style="padding:0">ارزش امروز برابر پیش‌پرداخت و سایر هزینه‌های زمان خرید، به‌علاوه مجموع اقساط آینده تقسیم بر (۱ + نرخ تنزیل ماهانه) به توان شماره ماه است. نرخ تنزیل ماهانه از بازده سالانه مؤثر پول باقی‌مانده در تنظیمات به دست می‌آید. اگر اولین قسط هم‌زمان با خرید پرداخت شود، آن قسط بدون تنزیل حساب می‌شود.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۲. نرخ مؤثر سالانه</h4>
+      <p class="muted" style="padding:0">نرخ بازده داخلی جریان نقدی ماهانه محاسبه می‌شود و سپس به نرخ سالانه تبدیل می‌شود: (۱ + نرخ ماهانه) به توان ۱۲، منهای ۱.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۳. نرخ واقعی نسبت به تورم</h4>
+      <p class="muted" style="padding:0">(۱ + نرخ مؤثر سالانه) ÷ (۱ + تورم سالانه) − ۱. این شاخص فقط نرخ را نسبت به تورم می‌سنجد؛ سودآوری قطعی ایجاد نمی‌کند.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۴. وام با سپرده مسدودی</h4>
+      <p class="muted" style="padding:0">وجه خالص قابل استفاده = مبلغ وام − کارمزد اولیه − سپرده مسدودی. سپرده مسدودی در ماه آزادسازی به‌صورت جریان ورودی برمی‌گردد. نرخ مؤثر از جریان نقدی واقعی دریافت و پرداخت محاسبه می‌شود. ارزش امروز هزینه تأمین مالی، ارزش امروز اقساط و کسورات منهای ارزش امروز وجه خالص دریافتی است؛ مقدار منفی یعنی اقساط از وجه دریافتی ارزان‌تر تمام می‌شوند.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۵. بهینه‌سازی ترکیب نقد و وام</h4>
+      <p class="muted" style="padding:0">بر اساس نرخ مؤثر سالانه واردشده، وام اقساط مساوی استاندارد شبیه‌سازی می‌شود. ترکیب‌ها با ارزش امروز پرداخت نقدی و اقساط، بر مبنای نرخ تنزیل مقایسه می‌شوند. نتیجه به فرض اقساط مساوی و تناسب‌پذیری وام وابسته است.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۶. تحلیل حساسیت</h4>
+      <p class="muted" style="padding:0">همان فرمول ارزش امروز، یک بار برای هر سه نرخ تنزیل (پایین، میانه، بالا) اجرا می‌شود.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۷. پیشنهادهای آماده</h4>
+      <p class="muted" style="padding:0">جمع پرداخت = قسط ماهانه × تعداد اقساط. خالص دریافتی = مبلغ کالا − هزینه خرید اقساطی. نرخ مؤثر از جریان نقدی (مبلغ کالا در زمان صفر و قسط ماهانه در هر ماه) محاسبه می‌شود.</p>
+      <h4 style="margin:10px 0 2px;font-size:13px">۸. محدودیت‌ها</h4>
+      <p class="muted" style="padding:0">مالیات یا کارمزدهای ثبت‌نشده، تغییر نرخ، اقساط نامنظم، ریسک نکول، تغییر درآمد، هزینه‌های روزانه و ارزش خاص هر کالا فقط در صورت ورود داده مربوطه قابل ارزیابی‌اند. نتایج تضمین‌کننده سود یا مناسب‌بودن حقوقی قرارداد نیستند.</p>
     </div>
   </section>
 
@@ -833,12 +965,12 @@
   var DEFAULT_STATE = {
     settings: { inflation: '80', discount: '', unit: 'میلیون تومان', decimals: '1', digits: 'fa', font: 'Vazirmatn', theme: 'light' },
     purchases: [
-      { id: uid(), type: 'cash', name: 'خرید نقدی', cashPrice: '350' },
-      { id: uid(), type: 'installment', name: 'گزینه ۱ — ۲۴ قسط', down: '90', count: '24', installmentAmount: '10.7' },
-      { id: uid(), type: 'installment', name: 'گزینه ۲ — ۱۲ قسط', down: '90', count: '12', installmentAmount: '17.5' }
+      { id: uid(), type: 'cash', name: 'خرید نقدی', cashPrice: '350', otherCost: '0' },
+      { id: uid(), type: 'installment', name: 'گزینه ۱ — ۲۴ قسط', down: '90', count: '24', installmentAmount: '10.7', otherCost: '0', timing: 'end' },
+      { id: uid(), type: 'installment', name: 'گزینه ۲ — ۱۲ قسط', down: '90', count: '12', installmentAmount: '17.5', otherCost: '0', timing: 'end' }
     ],
     loans: [
-      { id: uid(), name: 'وام ۱۰۰ میلیونی — ۱۲ قسط', amount: '100', installment: '9.4', count: '12', upfrontFee: '0', monthlyFee: '0', timing: 'end' }
+      { id: uid(), name: 'وام ۱۰۰ میلیونی — ۱۲ قسط', amount: '100', installment: '9.4', count: '12', upfrontFee: '0', monthlyFee: '0', timing: 'end', blocked: '0', blockedMonths: '' }
     ],
     services: clone(DEFAULT_SERVICES),
     decision: {
@@ -847,7 +979,9 @@
       cardOn: true, cardRate: '30', cardCount: '4',
       waitOn: true, waitMonths: '6', goodsInflation: '40'
     },
-    health: { income: '30', fixed: '15', currentInst: '0', newInst: '0', savings: '20' },
+    health: { income: '30', fixed: '15', currentInst: '0', newInst: '0', savings: '20', reserveMonths: '6' },
+    optimizer: { price: '350', cash: '90', reserve: '0', rate: '23', months: '12', fee: '0', manual: '' },
+    sensitivity: { low: '10', mid: '30', high: '50' },
     updateUrl: '', lastUpdateCheck: ''
   };
 
@@ -861,6 +995,8 @@
       services: Array.isArray(raw.services) ? raw.services : base.services,
       decision: Object.assign({}, base.decision, raw.decision || {}),
       health: Object.assign({}, base.health, raw.health || {}),
+      optimizer: Object.assign({}, base.optimizer, raw.optimizer || {}),
+      sensitivity: Object.assign({}, base.sensitivity, raw.sensitivity || {}),
       updateUrl: raw.updateUrl || '',
       lastUpdateCheck: raw.lastUpdateCheck || ''
     };
@@ -926,15 +1062,27 @@
       if (cfs[i] < 0) hasNeg = true;
     }
     if (!hasPos || !hasNeg) return null;
-    var lo = -0.9999, hi = 10;
-    var fLo = npvAt(cfs, lo), fHi = npvAt(cfs, hi);
-    if (!isFinite(fLo) || !isFinite(fHi) || fLo * fHi > 0) return null;
-    for (var k = 0; k < 300; k++) {
-      var mid = (lo + hi) / 2, fMid = npvAt(cfs, mid);
-      if (Math.abs(fMid) < 1e-12) return mid;
-      if (fLo * fMid <= 0) { hi = mid; } else { lo = mid; fLo = fMid; }
+    function f(r) { return npvAt(cfs, r); }
+    var grid = [];
+    for (var g = -50; g <= 100; g++) grid.push(g / 100);
+    grid.push(1.25, 1.5, 2, 3, 5, 8, 10);
+    var prevR = grid[0], prevF = f(prevR), best = null;
+    for (var k = 1; k < grid.length; k++) {
+      var r = grid[k], fr = f(r);
+      if (!isFinite(fr) || !isFinite(prevF)) { prevR = r; prevF = fr; continue; }
+      if (Math.abs(prevF) < 1e-12) { best = prevR; prevR = r; prevF = fr; continue; }
+      if (prevF * fr < 0) {
+        var lo = prevR, hi = r, fLo = prevF;
+        for (var it = 0; it < 200; it++) {
+          var mid = (lo + hi) / 2, fMid = f(mid);
+          if (Math.abs(fMid) < 1e-12) { lo = hi = mid; break; }
+          if (fLo * fMid <= 0) { hi = mid; } else { lo = mid; fLo = fMid; }
+        }
+        best = (lo + hi) / 2;
+      }
+      prevR = r; prevF = fr;
     }
-    return (lo + hi) / 2;
+    return best;
   }
   function irrPeriodic(flows) {
     var hasPos = false, hasNeg = false;
@@ -1032,58 +1180,80 @@
 
   function analyzePurchase(p, c) {
     var name = (p.name && p.name.trim()) || (p.type === 'cash' ? 'خرید نقدی' : 'گزینه');
+    var other = Math.max(0, parseNum(p.otherCost));
     if (p.type === 'cash') {
       var price = parseNum(p.cashPrice);
-      return { id: p.id, name: name, type: 'cash', cashPrice: price, pv: price, total: price, irrAnnual: null, realRate: null };
+      var cashTotal = price + other;
+      return { id: p.id, name: name, type: 'cash', cashPrice: price, otherCost: other, pv: cashTotal, total: cashTotal, irrAnnual: null, realRate: null };
     }
     var down = parseNum(p.down);
     var count = Math.max(0, Math.round(parseNum(p.count)));
     var inst = parseNum(p.installmentAmount);
-    var pv = down, total = down;
+    var begin = p.timing === 'begin';
+    var upfront = down + other;
+    var pv = upfront, total = upfront;
     for (var i = 1; i <= count; i++) {
-      pv += inst / Math.pow(1 + c.rates.rM, i);
+      var t = begin ? i - 1 : i;
+      pv += inst / Math.pow(1 + c.rates.rM, t);
       total += inst;
     }
     var irrAnnual = null, realRate = null;
-    if (c.cashRef && c.cashRef > down && count > 0 && inst > 0) {
-      var cfs = [c.cashRef - down];
-      for (var j = 0; j < count; j++) cfs.push(-inst);
+    if (c.cashRef && c.cashRef > upfront && count > 0 && inst > 0) {
+      var cfs = [c.cashRef - upfront];
+      if (begin) {
+        cfs[0] -= inst;
+        for (var a = 1; a < count; a++) cfs[a] = -inst;
+      } else {
+        for (var j = 0; j < count; j++) cfs.push(-inst);
+      }
       var irrM = irr(cfs);
       if (irrM !== null) {
         irrAnnual = Math.pow(1 + irrM, 12) - 1;
         realRate = (1 + irrAnnual) / (1 + c.rates.infl) - 1;
       }
     }
-    return { id: p.id, name: name, type: 'installment', down: down, count: count, inst: inst, pv: pv, total: total, irrAnnual: irrAnnual, realRate: realRate };
+    return { id: p.id, name: name, type: 'installment', down: down, otherCost: other, count: count, inst: inst, pv: pv, total: total, irrAnnual: irrAnnual, realRate: realRate };
   }
 
   function analyzeLoan(l, c) {
     var amount = parseNum(l.amount);
     var payment = parseNum(l.installment) + parseNum(l.monthlyFee);
     var count = Math.max(0, Math.round(parseNum(l.count)));
-    var upfront = parseNum(l.upfrontFee);
+    var upfront = Math.max(0, parseNum(l.upfrontFee));
+    var blocked = Math.max(0, parseNum(l.blocked));
+    var bmRaw = (l.blockedMonths === '' || l.blockedMonths === null || l.blockedMonths === undefined) ? count : Math.round(parseNum(l.blockedMonths));
+    var bm = Math.max(0, Math.min(count, bmRaw));
+    var net = amount - upfront - blocked;
     var cfs = [];
     if (count === 0) {
-      cfs[0] = amount - upfront;
+      cfs[0] = net + (blocked > 0 ? blocked : 0);
     } else if (l.timing === 'begin') {
-      cfs[0] = amount - upfront - payment;
+      cfs[0] = net - payment;
       for (var k = 1; k < count; k++) cfs[k] = -payment;
     } else {
-      cfs[0] = amount - upfront;
+      cfs[0] = net;
       for (var j = 1; j <= count; j++) cfs[j] = -payment;
     }
+    if (count > 0 && blocked > 0 && bm > 0 && bm <= count) {
+      while (cfs.length <= bm) cfs.push(0);
+      cfs[bm] += blocked;
+    }
     var totalRepaid = upfront + count * payment;
-    var annual = null, real = null;
-    if (count > 0) {
+    var annual = null, real = null, pvCost = null;
+    if (count > 0 && net > 0) {
       var irrM = irr(cfs);
       if (irrM !== null) {
         annual = Math.pow(1 + irrM, 12) - 1;
         real = (1 + annual) / (1 + c.rates.infl) - 1;
       }
+      var pvIn = 0;
+      for (var t = 0; t < cfs.length; t++) pvIn += cfs[t] / Math.pow(1 + c.rates.rM, t);
+      if (isFinite(pvIn)) pvCost = -pvIn;
     }
     return {
-      id: l.id, name: (l.name && l.name.trim()) || 'وام', amount: amount, totalRepaid: totalRepaid,
-      nominalInterest: totalRepaid - amount, annual: annual, real: real, payment: payment, count: count
+      id: l.id, name: (l.name && l.name.trim()) || 'وام', amount: amount, net: net, blocked: blocked, bm: bm,
+      totalRepaid: totalRepaid, nominalInterest: totalRepaid - amount, annual: annual, real: real, pvCost: pvCost,
+      payment: payment, count: count
     };
   }
 
@@ -1106,7 +1276,13 @@
     debtRatio: { term: 'نسبت اقساط به درآمد', def: 'بخشی از درآمد ماهانه که صرف اقساط می‌شود. بالای ۳۵٪ هشدار جدی است و زیر ۲۰٪ مطلوب است.' },
     costRatio: { term: 'نسبت کل هزینه‌ها به درآمد', def: 'سهم هزینه‌های ثابت و اقساط از درآمد ماهانه. بالای ۸۰٪ خطرناک است.' },
     savingsInflation: { term: 'ارزش پس‌انداز یک سال بعد', def: 'اگر پس‌انداز نقدی امروز را یک سال نگه دارید، با تورم فعلی چقدر ارزش خرید دارد. تفاوت آن با مبلغ امروز، ضرر تورم است.' },
-    wait: { term: 'انتظار در برابر خرید فوری', def: 'اگر قیمت کالا کمتر از تورم سالانه بالا برود، صبر کردن ارزان‌تر است؛ اگر بیشتر بالا برود، خرید فوری ارزان‌تر است. مقایسه بر اساس ارزش امروز انجام می‌شود.' }
+    wait: { term: 'انتظار در برابر خرید فوری', def: 'اگر قیمت کالا کمتر از تورم سالانه بالا برود، صبر کردن ارزان‌تر است؛ اگر بیشتر بالا برود، خرید فوری ارزان‌تر است. مقایسه بر اساس ارزش امروز انجام می‌شود.' },
+    netLoan: { term: 'وجه خالص قابل استفاده', def: 'مبلغی از وام که پس از کسر کارمزد اولیه و سپرده مسدودی واقعاً به دست شما می‌رسد. نرخ مؤثر وام بر اساس همین مبلغ محاسبه می‌شود.' },
+    blocked: { term: 'سپرده مسدودی', def: 'مبلغی از پول شما که بانک تا مدت تعیین‌شده نگه می‌دارد و بعد آزاد می‌کند. سپرده مسدودی هزینه نهایی نیست، اما تا زمان آزاد شدن در دسترس شما نیست.' },
+    pvCost: { term: 'ارزش امروز هزینه تأمین مالی', def: 'ارزش امروز اقساط و کسورات منهای وجه خالصی که دریافت کرده‌اید. اگر منفی باشد، ارزش امروز اقساط از وجه دریافتی کمتر است؛ اگر مثبت باشد، بیشتر است.' },
+    feeOffer: { term: 'هزینه خرید اقساطی', def: 'مبلغی که بابت فروش اقساطی از مبلغ کالا کسر می‌شود. خالص دریافتی فروشنده برابر مبلغ کالا منهای این هزینه است. این مبلغ در قسط ماهانه شما هم اثر دارد.' },
+    sensitivity: { term: 'تحلیل حساسیت', def: 'همان مقایسه ارزش امروز، اما با سه نرخ تنزیل مختلف (پایین، میانه، بالا). اگر رتبه گزینه‌ها با تغییر نرخ عوض شود، نتیجه به فرض بازده شما وابسته است.' },
+    optimizerTerm: { term: 'ترکیب نقد و وام', def: 'مقایسه ترکیب‌های مختلف پیش‌پرداخت نقدی و وام برای یک خرید. ترکیبی که کمترین ارزش امروز کل پرداخت‌ها را دارد، پیشنهاد اقتصادی مدل است.' }
   };
   function helpBtn(key) {
     return '<button class="help-btn" type="button" data-help="' + key + '" aria-label="توضیح این اصطلاح">؟</button>';
@@ -1179,11 +1355,20 @@
         ? '<span class="badge good">💵 نقدی</span>'
         : '<span class="badge brand">📅 اقساطی</span>';
       var fields = p.type === 'cash'
-        ? '<label>قیمت نقدی<input type="text" inputmode="decimal" data-field="cashPrice" value="' + escapeHtml(p.cashPrice) + '"></label>'
+        ? '<div class="grid-2">' +
+            '<label>قیمت نقدی<input type="text" inputmode="decimal" data-field="cashPrice" value="' + escapeHtml(p.cashPrice) + '"></label>' +
+            '<label>سایر هزینه‌های خرید<input type="text" inputmode="decimal" data-field="otherCost" value="' + escapeHtml(p.otherCost || '0') + '"></label>' +
+          '</div>'
         : '<div class="grid-3">' +
             '<label>پیش‌پرداخت<input type="text" inputmode="decimal" data-field="down" value="' + escapeHtml(p.down) + '"></label>' +
             '<label>تعداد اقساط<input type="text" inputmode="numeric" data-field="count" value="' + escapeHtml(p.count) + '"></label>' +
             '<label>مبلغ هر قسط<input type="text" inputmode="decimal" data-field="installmentAmount" value="' + escapeHtml(p.installmentAmount) + '"></label>' +
+          '</div><div class="grid-2 mt-8">' +
+            '<label>سایر هزینه‌های خرید<input type="text" inputmode="decimal" data-field="otherCost" value="' + escapeHtml(p.otherCost || '0') + '"></label>' +
+            '<label>زمان اولین قسط<select data-field="timing">' +
+              '<option value="end"' + ((p.timing || 'end') === 'end' ? ' selected' : '') + '>یک ماه بعد</option>' +
+              '<option value="begin"' + (p.timing === 'begin' ? ' selected' : '') + '>هم‌زمان با خرید</option>' +
+            '</select></label>' +
           '</div>';
       card.innerHTML =
         '<div class="card-head">' + badge +
@@ -1312,7 +1497,10 @@
           '<label>زمان قسط<select data-field="timing">' +
             '<option value="end"' + (l.timing === 'end' ? ' selected' : '') + '>آخر ماه</option>' +
             '<option value="begin"' + (l.timing === 'begin' ? ' selected' : '') + '>اول ماه</option>' +
-          '</select></label></div></div>' +
+          '</select></label></div>' +
+        '<div class="grid-2 mt-8">' +
+          '<label>سپرده مسدودی<input type="text" inputmode="decimal" data-field="blocked" value="' + escapeHtml(l.blocked || '0') + '"></label>' +
+          '<label>مدت مسدودی (ماه)<input type="text" inputmode="numeric" data-field="blockedMonths" value="' + escapeHtml(l.blockedMonths === undefined || l.blockedMonths === null ? '' : l.blockedMonths) + '" placeholder="تا پایان وام"></label></div></div>' +
         '<div class="result" data-result></div>';
       list.appendChild(card);
     });
@@ -1320,18 +1508,23 @@
 
   function renderLoanResult(r, c) {
     if (r.amount <= 0) return '<div class="muted">اطلاعات را وارد کنید</div>';
-    var html = metricRow('مبلغ وام (دریافتی)', fmt(r.amount, c.d) + ' ' + c.u) +
+    var html = metricRow('مبلغ وام (اسمی)', fmt(r.amount, c.d) + ' ' + c.u) +
+      metricRow('وجه خالص قابل استفاده', fmt(r.net, c.d) + ' ' + c.u, false, 'netLoan') +
       metricRow('جمع بازپرداخت', fmt(r.totalRepaid, c.d) + ' ' + c.u) +
       metricRow('سود اسمی پرداختی', fmt(r.nominalInterest, c.d) + ' ' + c.u);
     if (r.annual !== null) {
       html += metricRow('نرخ مؤثر سالانه', fmtPct(r.annual * 100, 1), true, 'effective') +
-        metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.real * 100, 1), false, 'real');
+        metricRow('نرخ واقعی (در برابر تورم)', fmtPct(r.real * 100, 1), false, 'real') +
+        metricRow('ارزش امروز هزینه تأمین مالی', fmt(r.pvCost, c.d) + ' ' + c.u, false, 'pvCost');
+    } else if (r.net <= 0) {
+      html += '<div class="note bad">وجه خالص قابل استفاده مثبت نیست. کارمزد اولیه و سپرده مسدودی از مبلغ وام کم شده است.</div>';
     }
     html += '<div class="row-badges">';
     if (r.annual !== null) {
       html += r.real < 0 ? '<span class="badge good">✓ منطقی — ارزان‌تر از تورم</span>' : '<span class="badge bad">✗ گران — بالاتر از تورم</span>';
       if (c.isBest) html += '<span class="badge neutral">کم‌هزینه‌ترین</span>';
     }
+    if (r.blocked > 0) html += '<span class="badge neutral">سپرده ' + fmt(r.blocked, c.d) + ' ' + c.u + ' تا ماه ' + fmt(r.bm, 0) + '</span>';
     return html + '</div>';
   }
 
@@ -1706,16 +1899,19 @@
     if (installments > 0) h1 += '<span class="badge neutral">حداکثر قسط پیشنهادی (۳۵٪ درآمد): ' + fmt(income * 0.35, c.d) + ' ' + c.u + '</span>';
     sumEl.innerHTML = h1 + '</div></div>';
 
-    var low = 3 * fixed, high = 6 * fixed;
-    var gap = Math.max(0, low - savings);
+    var months = Math.max(1, Math.round(parseNum(h.reserveMonths)) || 6);
+    var target = fixed * months;
+    var coverage = fixed > 0 ? savings / fixed : 0;
+    var gap = Math.max(0, target - savings);
     var realSavings = savings / (1 + c.rates.infl);
     var loss = savings - realSavings;
 
     var cal = '<div class="table-card"><h3 class="table-title">📅 تقویم نقدینگی ۱۲ ماه آینده</h3><div class="wait-box">' +
       statBox('هزینه ثابت ماهانه', fmt(fixed, c.d) + ' ' + c.u) +
       statBox('مجموع اقساط ماهانه', fmt(installments, c.d) + ' ' + c.u) +
-      statBox('صندوق ذخیره پیشنهادی (۳ تا ۶ ماه هزینه ثابت)' + helpBtn('reserve'), fmt(low, c.d) + ' تا ' + fmt(high, c.d) + ' ' + c.u) +
-      statBox('کسری صندوق ذخیره (تا ۳ ماه)', fmt(gap, c.d) + ' ' + c.u, gap > 0 ? 'var(--bad-ink)' : 'var(--ok-ink)') +
+      statBox('ذخیره اضطراری هدف (' + fmt(months, 0) + ' ماه هزینه ثابت)', fmt(target, c.d) + ' ' + c.u) +
+      statBox('پوشش ذخیره اضطراری' + helpBtn('reserve'), fmt(coverage, 1) + ' ماه', coverage >= months ? 'var(--ok-ink)' : 'var(--bad-ink)') +
+      statBox('کسری تا ذخیره هدف', fmt(gap, c.d) + ' ' + c.u, gap > 0 ? 'var(--bad-ink)' : 'var(--ok-ink)') +
       statBox('ارزش پس‌انداز یک سال بعد (تورم ' + fmtPct(c.rates.infl * 100, 0) + ')' + helpBtn('savingsInflation'), fmt(realSavings, c.d) + ' ' + c.u + ' <span style="font-size:12px;color:var(--muted)">(کاهش ' + fmt(loss, c.d) + ')</span>', 'var(--bad-ink)') +
       '</div>';
 
@@ -1736,6 +1932,238 @@
       cal += '<div class="note ok" style="margin-top:10px">✓ در ۱۲ ماه آینده موجودی شما منفی نمی‌شود. کمترین موجودی: ' + fmt(minBal, c.d) + ' ' + c.u + ' در ماه ' + fmt(minMonth, 0) + '.</div>';
     }
     calEl.innerHTML = cal + '</div>';
+  }
+
+  // -------------------- Ready-made offers (from user-provided table) --------------------
+  // Amounts are in million toman. net = amount - fee (what the seller receives).
+  var OFFERS = [
+    { p: 'اسنپ پی', amount: 70, n: 12, fee: 9.8, net: 60.2, inst: 6.5853 },
+    { p: 'اسنپ پی', amount: 70, n: 18, fee: 14, net: 56, inst: 4.625 },
+    { p: 'اسنپ پی', amount: 100, n: 12, fee: 14, net: 86, inst: 9.4076 },
+    { p: 'اسنپ پی', amount: 100, n: 18, fee: 19, net: 81, inst: 6.6214 },
+    { p: 'اسنپ پی', amount: 150, n: 12, fee: 21, net: 129, inst: 14.1114 },
+    { p: 'اسنپ پی', amount: 150, n: 18, fee: 28, net: 122, inst: 9.9321 },
+    { p: 'اسنپ پی', amount: 200, n: 12, fee: 28, net: 172, inst: 18.8152 },
+    { p: 'اسنپ پی', amount: 200, n: 18, fee: 38, net: 162, inst: 13.2428 },
+    { p: 'اسنپ پی', amount: 200, n: 24, fee: 48, net: 152, inst: 10.4746 },
+    { p: 'اسنپ پی', amount: 300, n: 12, fee: 42, net: 258, inst: 28.2228 },
+    { p: 'اسنپ پی', amount: 400, n: 12, fee: 56, net: 344, inst: 37.6305 },
+    { p: 'دیجی پی', amount: 70, n: 12, fee: 10.15, net: 59.85, inst: 6.5853 },
+    { p: 'دیجی پی', amount: 100, n: 12, fee: 14.5, net: 85.5, inst: 9.4076 },
+    { p: 'ازکی وام', amount: 100, n: 6, fee: 10, net: 90, inst: 17.802 },
+    { p: 'ازکی وام', amount: 100, n: 12, fee: 15, net: 85, inst: 9.4076 },
+    { p: 'ازکی وام', amount: 100, n: 18, fee: 19.5, net: 80.5, inst: 6.621 },
+    { p: 'ازکی وام', amount: 200, n: 6, fee: 20, net: 180, inst: 35.604 },
+    { p: 'ازکی وام', amount: 200, n: 12, fee: 30, net: 170, inst: 18.815 },
+    { p: 'ازکی وام', amount: 200, n: 18, fee: 39, net: 161, inst: 13.242 },
+    { p: 'ازکی وام', amount: 300, n: 6, fee: 30, net: 270, inst: 53.407 },
+    { p: 'ازکی وام', amount: 300, n: 12, fee: 51, net: 249, inst: 28.222 },
+    { p: 'ازکی وام', amount: 300, n: 18, fee: 64.5, net: 235.5, inst: 19.864 },
+    { p: 'ازکی وام', amount: 300, n: 24, fee: 78, net: 222, inst: 15.711 }
+  ];
+  var offerFilter = { provider: 'all', amount: 'all' };
+
+  function analyzeOffer(o, c) {
+    var total = o.inst * o.n;
+    var pv = 0;
+    for (var k = 1; k <= o.n; k++) pv += o.inst / Math.pow(1 + c.rates.rM, k);
+    var annual = null, real = null;
+    var cfs = [o.amount];
+    for (var j = 0; j < o.n; j++) cfs.push(-o.inst);
+    var irrM = irr(cfs);
+    if (irrM !== null) {
+      annual = Math.pow(1 + irrM, 12) - 1;
+      real = (1 + annual) / (1 + c.rates.infl) - 1;
+    }
+    return { total: total, extra: total - o.amount, pv: pv, annual: annual, real: real };
+  }
+
+  function renderOffers() {
+    var sp = $('[data-offer="provider"]'), sa = $('[data-offer="amount"]');
+    if (sp) sp.value = offerFilter.provider;
+    if (sa) sa.value = offerFilter.amount;
+    var c = ctx();
+    var sumEl = $('#offersSummary'), tblEl = $('#offersTable');
+    if (!sumEl || !tblEl) return;
+    var list = OFFERS.map(function (o, i) { return { o: o, i: i, r: analyzeOffer(o, c) }; });
+    var filtered = list.filter(function (x) {
+      return (offerFilter.provider === 'all' || x.o.p === offerFilter.provider) &&
+        (offerFilter.amount === 'all' || String(x.o.amount) === String(offerFilter.amount));
+    }).sort(function (a, b) { return a.r.pv - b.r.pv; });
+    if (!filtered.length) {
+      sumEl.innerHTML = '';
+      tblEl.innerHTML = '<div class="empty-state">برای این فیلتر پیشنهادی وجود ندارد</div>';
+      return;
+    }
+    var best = filtered[0], bo = best.o, br = best.r;
+    sumEl.innerHTML = '<div class="summary-card"><div class="summary-head">★ کمترین ارزش امروز میان ' + fmt(filtered.length, 0) + ' پیشنهاد</div>' +
+      '<div class="summary-name">' + escapeHtml(bo.p) + ' — ' + fmt(bo.amount, 0) + ' میلیون، ' + fmt(bo.n, 0) + ' قسط</div>' +
+      '<div class="summary-row"><span class="k">قسط ماهانه</span><span class="v">' + fmt(bo.inst, 4) + ' میلیون تومان</span></div>' +
+      '<div class="summary-row"><span class="k">جمع پرداخت</span><span class="v">' + fmt(br.total, c.d) + ' میلیون تومان</span></div>' +
+      '<div class="summary-row"><span class="k">هزینه اضافه نسبت به قیمت نقدی</span><span class="v ' + (br.extra > 0.005 ? 'bad' : 'good') + '">' + fmt(br.extra, c.d) + ' میلیون تومان</span></div>' +
+      '<div class="summary-row"><span class="k">ارزش امروز' + helpBtn('pv') + '</span><span class="v">' + fmt(br.pv, c.d) + ' میلیون تومان</span></div>' +
+      '<div class="summary-row"><span class="k">نرخ مؤثر سالانه' + helpBtn('effective') + '</span><span class="v">' + (br.annual !== null ? fmtPct(br.annual * 100, 1) : '—') + '</span></div>' +
+      '<div class="summary-row"><span class="k">نرخ واقعی (در برابر تورم)' + helpBtn('real') + '</span><span class="v ' + (br.real !== null && br.real < 0 ? 'good' : 'bad') + '">' + (br.real !== null ? fmtPct(br.real * 100, 1) : '—') + '</span></div>' +
+      '<div class="summary-badges"><span class="badge neutral">اعداد جدول بر حسب میلیون تومان است</span><span class="badge neutral">تورم فعلی: ' + fmtPct(c.rates.infl * 100, 0) + '</span></div></div>';
+    var body = '';
+    filtered.forEach(function (x, idx) {
+      var o = x.o, r = x.r, isB = idx === 0;
+      body += '<tr' + (isB ? ' class="winner-row"' : '') + '>' + rankCell(isB, idx) +
+        '<td class="name-cell">' + escapeHtml(o.p) + '</td>' +
+        '<td>' + fmt(o.amount, 0) + '</td>' +
+        '<td>' + fmt(o.n, 0) + '</td>' +
+        '<td>' + fmt(o.fee, 2) + '</td>' +
+        '<td>' + fmt(o.net, 2) + '</td>' +
+        '<td>' + fmt(o.inst, 4) + '</td>' +
+        '<td>' + fmt(r.total, c.d) + '</td>' +
+        '<td><strong>' + fmt(r.pv, c.d) + '</strong></td>' +
+        '<td>' + (r.annual !== null ? fmtPct(r.annual * 100, 1) : '—') + '</td>' +
+        '<td>' + (r.real !== null ? fmtPct(r.real * 100, 1) : '—') + '</td>' +
+        '<td><button class="btn" type="button" data-action="add-offer" data-idx="' + x.i + '">➕ افزودن به مقایسه</button></td></tr>';
+    });
+    tblEl.innerHTML = tableWrap('🧾 همه پیشنهادها بر اساس ارزش امروز',
+      '<th>رتبه</th><th>تامین‌کننده</th><th>مبلغ (میلیون تومان)</th><th>تعداد اقساط ماهانه</th><th>هزینه خرید اقساطی' + helpBtn('feeOffer') + '</th><th>خالص دریافتی</th><th>قسط ماهانه</th><th>جمع پرداخت</th><th>ارزش امروز' + helpBtn('pv') + '</th><th>نرخ مؤثر' + helpBtn('effective') + '</th><th>نرخ واقعی' + helpBtn('real') + '</th><th></th>',
+      body);
+  }
+
+  // -------------------- Cash vs loan optimizer --------------------
+  function renderOptimizerForm() {
+    var o = state.optimizer;
+    $all('[data-opt]').forEach(function (el) {
+      var v = o[el.dataset.opt];
+      el.value = v === undefined || v === null ? '' : v;
+    });
+  }
+  function annualMonthly(a) { return Math.pow(1 + a, 1 / 12) - 1; }
+  function updateOptimizer() {
+    var c = ctx(), o = state.optimizer, resEl = $('#optimizerResult');
+    if (!resEl) return;
+    var price = parseNum(o.price), cash = parseNum(o.cash), reserve = parseNum(o.reserve);
+    var ratePct = parseNum(o.rate), months = Math.round(parseNum(o.months)), fee = parseNum(o.fee);
+    var manualRaw = String(o.manual === undefined || o.manual === null ? '' : o.manual).trim();
+    var manual = manualRaw === '' ? null : parseNum(manualRaw);
+    if (!(price > 0 && cash > 0)) {
+      resEl.innerHTML = '<div class="empty-state">قیمت خرید و پول نقد موجود را وارد کنید</div>';
+      return;
+    }
+    if (!(reserve >= 0 && reserve <= cash && ratePct >= 0 && months > 0 && fee >= 0)) {
+      resEl.innerHTML = '<div class="summary-card no-winner"><div class="summary-head">⚠️ ورودی‌ها کامل نیست</div><div class="summary-name" style="font-size:15px">قیمت خرید، پول نقد مثبت، نرخ مؤثر مثبت و مدت وام را وارد کنید. ذخیره نقدی نباید از پول موجود بیشتر باشد.</div></div>';
+      return;
+    }
+    if (fee > cash - reserve) {
+      resEl.innerHTML = '<div class="summary-card no-winner"><div class="summary-head">⚠️ هزینه ثابت وام زیاد است</div><div class="summary-name" style="font-size:15px">هزینه ثابت اولیه وام از پول قابل استفاده پس از کنارگذاشتن ذخیره بیشتر است. ذخیره یا هزینه را اصلاح کنید.</div></div>';
+      return;
+    }
+    var maxDown = Math.min(price, Math.max(0, cash - reserve - fee));
+    var rm = annualMonthly(ratePct / 100), dm = c.rates.rM;
+    function makeRow(down) {
+      var borrow = Math.max(0, price - down);
+      if (borrow > 0 && borrow - fee <= 0) return null;
+      var payment = borrow === 0 ? 0 : (rm === 0 ? borrow / months : borrow * rm / (1 - Math.pow(1 + rm, -months)));
+      var flows = [down + (borrow > 0 ? fee : 0)];
+      for (var t = 1; t <= months; t++) flows.push(payment);
+      var pv = 0;
+      for (var k = 0; k < flows.length; k++) pv += flows[k] / Math.pow(1 + dm, k);
+      return { down: down, borrow: borrow, payment: payment, pv: pv, total: down + (borrow > 0 ? fee : 0) + payment * months };
+    }
+    var rows = [], steps = 100;
+    for (var i = 0; i <= steps; i++) {
+      var row = makeRow(maxDown * i / steps);
+      if (row) rows.push(row);
+    }
+    if (!rows.length) {
+      resEl.innerHTML = '<div class="summary-card no-winner"><div class="summary-head">⚠️ وام قابل استفاده نیست</div><div class="summary-name" style="font-size:15px">با هزینه ثابت واردشده، مبلغ خالص وام قابل استفاده نیست.</div></div>';
+      return;
+    }
+    var best = rows.reduce(function (a, b) { return a.pv < b.pv ? a : b; });
+    var low = rows[0], high = rows[rows.length - 1];
+    var closest = rows.reduce(function (a, b) { return Math.abs(a.down - maxDown / 2) < Math.abs(b.down - maxDown / 2) ? a : b; });
+    var display = [
+      { label: 'حداقل پیش‌پرداخت (حداکثر وام)', x: low },
+      { label: 'نصف حداکثر پیش‌پرداخت', x: closest },
+      { label: 'حداکثر پیش‌پرداخت مجاز', x: high },
+      { label: 'پیشنهاد اقتصادی مدل', x: best }
+    ];
+    if (manual !== null) {
+      if (!(isFinite(manual) && manual >= 0 && manual <= maxDown)) {
+        resEl.innerHTML = '<div class="summary-card no-winner"><div class="summary-head">⚠️ پیش‌پرداخت دلخواه نامعتبر است</div><div class="summary-name" style="font-size:15px">پیش‌پرداخت دلخواه باید بین صفر و حداکثر پیش‌پرداخت مجاز (' + fmt(maxDown, c.d) + ' ' + c.u + ') باشد.</div></div>';
+        return;
+      }
+      var mr = makeRow(manual);
+      if (mr) display.push({ label: 'پیش‌پرداخت دلخواه شما', x: mr });
+    }
+    var uniq = [];
+    display.forEach(function (d) {
+      if (!uniq.some(function (z) { return Math.abs(z.x.down - d.x.down) < 0.01; })) uniq.push(d);
+    });
+    var html = '<div class="summary-card"><div class="summary-head">★ ترکیب پیشنهادی بر اساس کمترین ارزش امروز' + helpBtn('optimizerTerm') + '</div>' +
+      '<div class="summary-name">پیش‌پرداخت ' + fmt(best.down, c.d) + ' ' + c.u + ' و وام ' + fmt(best.borrow, c.d) + ' ' + c.u + '</div>' +
+      '<div class="wait-box">' +
+      statBox('پیش‌پرداخت پیشنهادی', fmt(best.down, c.d) + ' ' + c.u) +
+      statBox('وام موردنیاز', fmt(best.borrow, c.d) + ' ' + c.u) +
+      statBox('قسط ماهانه تخمینی', fmt(best.payment, c.d) + ' ' + c.u) +
+      statBox('ارزش امروز هزینه', fmt(best.pv, c.d) + ' ' + c.u, 'var(--ok-ink)') +
+      '</div><p class="muted">حداکثر پیش‌پرداخت مجاز ' + fmt(maxDown, c.d) + ' ' + c.u + ' است؛ ذخیره نقدی ' + fmt(reserve, c.d) + ' ' + c.u + ' حفظ می‌شود.</p></div>';
+    var body = '';
+    uniq.forEach(function (d) {
+      var x = d.x, isB = x === best;
+      body += '<tr' + (isB ? ' class="winner-row"' : '') + '><td class="name-cell">' + d.label + '</td><td>' + fmt(x.down, c.d) + '</td><td>' + fmt(x.borrow, c.d) + '</td><td>' + fmt(x.payment, c.d) + '</td><td>' + fmt(x.total, c.d) + '</td><td><strong>' + fmt(x.pv, c.d) + '</strong></td></tr>';
+    });
+    html += tableWrap('ترکیب‌های پیش‌پرداخت و وام', '<th>ترکیب</th><th>پیش‌پرداخت</th><th>وام</th><th>قسط ماهانه</th><th>جمع اسمی پرداخت</th><th>ارزش امروز' + helpBtn('pv') + '</th>', body);
+    html += '<div class="note info">این بهینه‌ساز بر اساس نرخ مؤثر سالانه واردشده، اقساط مساوی استاندارد را شبیه‌سازی می‌کند. هزینه ثابت اولیه وام به‌صورت مبلغ ثابت اعمال شده است. اگر بانک مبلغ قسط را متناسب با اصل وام تغییر ندهد، یا ساختار وام متفاوت باشد، این نتیجه تقریبی است؛ شرایط واقعی بانک را جداگانه بررسی کنید.</div>';
+    resEl.innerHTML = html;
+  }
+
+  // -------------------- Sensitivity analysis --------------------
+  function renderSensitivityForm() {
+    var s = state.sensitivity;
+    $all('[data-sens]').forEach(function (el) {
+      var v = s[el.dataset.sens];
+      el.value = v === undefined || v === null ? '' : v;
+    });
+  }
+  function updateSensitivity() {
+    var c = ctx(), s = state.sensitivity, el = $('#sensitivityResult');
+    if (!el) return;
+    var rates = ['low', 'mid', 'high'].map(function (k) { return parseNum(s[k]) / 100; });
+    if (rates.some(function (x) { return !isFinite(x) || x <= -1; })) {
+      el.innerHTML = '<div class="empty-state">سه نرخ معتبر بزرگ‌تر از منفی ۱۰۰٪ وارد کنید</div>';
+      return;
+    }
+    var prices = state.purchases.filter(function (p) { return p.type === 'cash'; })
+      .map(function (p) { return parseNum(p.cashPrice); }).filter(function (x) { return x > 0; });
+    var cashRef = prices.length ? Math.min.apply(null, prices) : null;
+    var rows = state.purchases.map(function (p) {
+      return {
+        name: (p.name && p.name.trim()) || (p.type === 'cash' ? 'خرید نقدی' : 'گزینه'),
+        a: rates.map(function (r) {
+          return analyzePurchase(p, { rates: { infl: c.rates.infl, disc: r, rM: Math.pow(1 + r, 1 / 12) - 1 }, cashRef: cashRef });
+        })
+      };
+    }).filter(function (x) { return x.a.some(function (a) { return a.pv > 0; }); });
+    if (!rows.length) {
+      el.innerHTML = '<div class="empty-state">ابتدا در تب «مقایسه خرید» گزینه‌ها را تکمیل کنید</div>';
+      return;
+    }
+    var mins = rates.map(function (_, col) {
+      var vals = rows.map(function (x) { return x.a[col].pv; }).filter(function (v) { return v > 0; });
+      return vals.length ? Math.min.apply(null, vals) : null;
+    });
+    var body = '';
+    rows.forEach(function (x) {
+      body += '<tr><td class="name-cell">' + escapeHtml(x.name) + '</td>';
+      x.a.forEach(function (a, col) {
+        var isMin = a.pv > 0 && mins[col] !== null && Math.abs(a.pv - mins[col]) < 1e-9;
+        body += '<td' + (isMin ? ' class="winner-row"' : '') + '>' + (isMin ? '★ ' : '') + '<strong>' + (a.pv > 0 ? fmt(a.pv, c.d) : '—') + '</strong></td>';
+      });
+      body += '</tr>';
+    });
+    var labels = ['پایین', 'میانه', 'بالا'];
+    var head = '<th>گزینه</th>' + rates.map(function (r, i) {
+      return '<th>نرخ ' + labels[i] + ' (' + fmtPct(r * 100, 1) + ')</th>';
+    }).join('');
+    el.innerHTML = tableWrap('📈 ارزش امروز هر گزینه در سه نرخ تنزیل مختلف' + helpBtn('sensitivity'), head, body) +
+      '<div class="note info">در هر ستون، گزینه دارای ★ کمترین ارزش امروز و اقتصادی‌ترین است. اگر ستاره‌ها بین ستون‌ها جابه‌جا شوند، انتخاب شما به نرخ تنزیل وابسته است.</div>';
   }
 
   // -------------------- Scenarios --------------------
@@ -1774,6 +2202,9 @@
     updateDecision();
     updateHealth();
     refreshServicePreviews();
+    updateOptimizer();
+    updateSensitivity();
+    renderOffers();
   }
   function renderAll() {
     renderSettings();
@@ -1782,6 +2213,8 @@
     renderServices();
     renderDecisionForm();
     renderHealthForm();
+    renderOptimizerForm();
+    renderSensitivityForm();
     renderScenarios();
     refreshResults();
     renderStale();
@@ -1842,6 +2275,23 @@
       updateHealth();
       return;
     }
+    if (ds.opt) {
+      state.optimizer[ds.opt] = el.value;
+      save();
+      updateOptimizer();
+      return;
+    }
+    if (ds.sens) {
+      state.sensitivity[ds.sens] = el.value;
+      save();
+      updateSensitivity();
+      return;
+    }
+    if (ds.offer) {
+      offerFilter[ds.offer] = el.value;
+      renderOffers();
+      return;
+    }
     if (ds.sfield) {
       var sv = state.services.filter(function (x) { return x.id === el.closest('.svc-card').dataset.id; })[0];
       if (!sv) return;
@@ -1899,6 +2349,22 @@
       state.loans = state.loans.filter(function (x) { return x.id !== id; });
       save(); renderLoans(); updateLoans();
     }
+  });
+
+  // Add an offer to the purchase comparison
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-action="add-offer"]') : null;
+    if (!btn) return;
+    var o = OFFERS[+btn.dataset.idx];
+    if (!o) return;
+    var label = o.p + ' — ' + fmt(o.amount, 0) + ' میلیون، ' + fmt(o.n, 0) + ' قسط';
+    state.purchases.push({
+      id: uid(), type: 'installment', name: label, down: '0', count: String(o.n),
+      installmentAmount: String(o.inst), otherCost: '0', timing: 'end'
+    });
+    save(); renderPurchases(); updatePurchase();
+    var msg = $('#offerMsg');
+    if (msg) msg.innerHTML = '<div class="banner ok">پیشنهاد «' + escapeHtml(label) + '» به گزینه‌های تب «مقایسه خرید» اضافه شد.</div>';
   });
 
   // Service removal
@@ -1967,22 +2433,31 @@
       if (tab.dataset.tab === 'decide') updateDecision();
       if (tab.dataset.tab === 'health') updateHealth();
       if (tab.dataset.tab === 'bnpl') { renderStale(); refreshServicePreviews(); }
+      if (tab.dataset.tab === 'offers') renderOffers();
+      if (tab.dataset.tab === 'optimizer') updateOptimizer();
+      if (tab.dataset.tab === 'sensitivity') updateSensitivity();
     });
   });
 
   // Add buttons
   $('#addCash').addEventListener('click', function () {
-    state.purchases.push({ id: uid(), type: 'cash', name: 'خرید نقدی', cashPrice: '' });
+    state.purchases.push({ id: uid(), type: 'cash', name: 'خرید نقدی', cashPrice: '', otherCost: '0' });
     save(); renderPurchases(); updatePurchase();
   });
   $('#addInstallment').addEventListener('click', function () {
-    state.purchases.push({ id: uid(), type: 'installment', name: 'گزینه اقساطی', down: '', count: '', installmentAmount: '' });
+    state.purchases.push({ id: uid(), type: 'installment', name: 'گزینه اقساطی', down: '', count: '', installmentAmount: '', otherCost: '0', timing: 'end' });
     save(); renderPurchases(); updatePurchase();
   });
   $('#addLoan').addEventListener('click', function () {
-    state.loans.push({ id: uid(), name: 'وام جدید', amount: '', installment: '', count: '', upfrontFee: '0', monthlyFee: '0', timing: 'end' });
+    state.loans.push({ id: uid(), name: 'وام جدید', amount: '', installment: '', count: '', upfrontFee: '0', monthlyFee: '0', timing: 'end', blocked: '0', blockedMonths: '' });
     save(); renderLoans(); updateLoans();
   });
+  $('#runOptimizer').addEventListener('click', updateOptimizer);
+  $('#clearOptimizer').addEventListener('click', function () {
+    state.optimizer = { price: '', cash: '', reserve: '', rate: '', months: '', fee: '', manual: '' };
+    save(); renderOptimizerForm(); updateOptimizer();
+  });
+  $('#runSensitivity').addEventListener('click', updateSensitivity);
   $('#addService').addEventListener('click', function () {
     state.services.push(newService());
     save(); renderServices(); updateDecision();
@@ -2048,6 +2523,50 @@
     if (!confirm('همه سرویس‌ها به داده‌های پیش‌فرض برگردند؟')) return;
     applyServices(clone(DEFAULT_SERVICES));
     showUpdateMsg('داده‌های پیش‌فرض بازگردانده شد.', 'ok');
+  });
+
+  // Full backup / restore
+  $('#backupExport').addEventListener('click', function () {
+    var payload = Object.assign({ version: 4, exportedAt: new Date().toISOString() }, state);
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'financial-decision-backup.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    $('#backupStatus').textContent = 'فایل پشتیبان آماده شد.';
+  });
+  $('#backupImportBtn').addEventListener('click', function () { $('#backupImport').click(); });
+  $('#backupImport').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || typeof data !== 'object' || !data.settings || !Array.isArray(data.purchases) || !Array.isArray(data.loans)) throw new Error('invalid');
+        var keep = { theme: state.settings.theme, digits: state.settings.digits, font: state.settings.font };
+        state = mergeState(data);
+        Object.assign(state.settings, keep);
+        save();
+        renderAll();
+        $('#backupStatus').textContent = 'اطلاعات بازیابی شد.';
+      } catch (err) {
+        $('#backupStatus').textContent = 'فایل معتبر نیست یا ساختار آن پشتیبانی نمی‌شود.';
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+  $('#resetAll').addEventListener('click', function () {
+    if (!confirm('همه اطلاعات ذخیره‌شده این برنامه پاک شود؟')) return;
+    var keep = { theme: state.settings.theme, digits: state.settings.digits, font: state.settings.font };
+    state = clone(DEFAULT_STATE);
+    Object.assign(state.settings, keep);
+    save();
+    renderAll();
+    $('#backupStatus').textContent = 'اطلاعات پاک شد و مقادیر پیش‌فرض برگشت.';
   });
 
   // Scenarios
